@@ -904,5 +904,11 @@
         "Resource Text": "Daily Accessibility",
         "URL": "https://daily-a11y.com/",
         "Description": "site that gives you one success criterion a day: a plain-language explanation, who it affects, a code example, and a quick comprehension check.."
+    },
+    {
+        "Category": "Guides & Cheat Sheets",
+        "Resource Text": "Keyboard focus when a filtered table row disappears",
+        "URL": "https://spreadsheettoapp.ai/compare/service-request-app-demos#keyboard-focus",
+        "Description": "A short, free practice exercise for frontend developers and accessibility testers. In the fictional service-request queue, turn on the urgent filter, reach the status control for SR-104 by keyboard, then resolve the last row. Check that focus returns to the filter and the next Tab reaches Reset. The guide also records a narrow Firefox variation, where the scrollable table may take an extra Tab. Includes a four-row CSV and a no-sign-in demo. I build Spreadsheet to App. Codex assisted with the exercise and its browser checks."
     }
 ]
