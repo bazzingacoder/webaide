@@ -904,5 +904,11 @@
         "Resource Text": "Daily Accessibility",
         "URL": "https://daily-a11y.com/",
         "Description": "site that gives you one success criterion a day: a plain-language explanation, who it affects, a code example, and a quick comprehension check.."
+    },
+    {
+        "Category": "Useful tools, resources and references",
+        "Resource Text": "Perfect Attendance: a text alternative for an illustrated joke",
+        "URL": "https://memes.paulhaedo.com/comics/moments-perfect-attendance/",
+        "Description": "A working one-panel comic example. The image alt text and the expandable HTML description carry the scene and both captions, so the joke can be read without seeing the panel. Suggested on behalf of Paul Haedo; the illustration is AI-generated."
     }
 ]
