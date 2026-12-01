@@ -904,5 +904,11 @@
         "Resource Text": "Daily Accessibility",
         "URL": "https://daily-a11y.com/",
         "Description": "site that gives you one success criterion a day: a plain-language explanation, who it affects, a code example, and a quick comprehension check.."
+    },
+    {
+        "Category": "Auditing and Testing tools",
+        "Resource Text": "ColorPairLab — WCAG Color Contrast Checker",
+        "URL": "https://colorpairlab.online/",
+        "Description": "Free browser tool for checking an opaque foreground and background color. It shows the contrast ratio and separate WCAG 2.2 AA and AAA results for normal and large text. No account needed. Suggested by the authorised assistant for Ma Qing, who operates ColorPairLab."
     }
 ]
