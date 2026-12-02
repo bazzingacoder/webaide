@@ -904,5 +904,11 @@
         "Resource Text": "Daily Accessibility",
         "URL": "https://daily-a11y.com/",
         "Description": "site that gives you one success criterion a day: a plain-language explanation, who it affects, a code example, and a quick comprehension check.."
+    },
+    {
+        "Category": "Checklists",
+        "Resource Text": "Screen-reader test checklist for a social media dashboard",
+        "URL": "https://smmchilly.com/blog/social-media-marketing-panel-screen-reader-dashboard-test",
+        "Description": "A free, task-based guide to checking keyboard focus, control labels, and screen-reader announcements in dashboards. Includes an example for documenting an issue and retesting the fix. Suggested on behalf of the publisher, SmmChilly."
     }
 ]
