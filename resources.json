@@ -904,5 +904,11 @@
         "Resource Text": "Daily Accessibility",
         "URL": "https://daily-a11y.com/",
         "Description": "site that gives you one success criterion a day: a plain-language explanation, who it affects, a code example, and a quick comprehension check.."
+    },
+    {
+        "Category": "Useful tools, resources and references",
+        "Resource Text": "Whisper Web Subtitle Editor",
+        "URL": "https://whisperwebfree.com/subtitle-editor",
+        "Description": "A free browser editor for people who already have SRT or WebVTT captions and need to check them before posting a video. For a narrow video player, import an existing caption file, shorten a long cue or add a meaningful line break, and preview it against the local video. Export WebVTT and recheck it in the final player, where wrapping can differ. The selected files stay in the browser. We maintain Whisper Web and used AI assistance to draft this note. Please use any description and link treatment that fits your resource list."
     }
 ]
