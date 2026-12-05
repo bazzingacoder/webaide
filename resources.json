@@ -904,5 +904,11 @@
         "Resource Text": "Daily Accessibility",
         "URL": "https://daily-a11y.com/",
         "Description": "site that gives you one success criterion a day: a plain-language explanation, who it affects, a code example, and a quick comprehension check.."
+    },
+    {
+        "Category": "Guides & Cheat Sheets",
+        "Resource Text": "The Accessibility Pass: How to Edit AI-Assisted Writing for More Readers",
+        "URL": "https://aiundetectable.com/posts/the-accessibility-pass-edit-ai-writing-for-more-readers",
+        "Description": "A free guide from the AI Undetectable team for checking AI-assisted web copy before publication. It covers descriptive links, error messages that explain how to recover, reading order, and manual keyboard and screen-reader checks on the finished page."
     }
 ]
