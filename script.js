@@ -491,6 +491,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         });
 
+        // Hide the heading of any category with no matching resources
+        resourcesContainer.querySelectorAll('section').forEach(section => {
+            section.hidden = !section.querySelector('.resource-card');
+        });
+
         // Staggered fade in load effect
         requestAnimationFrame(() => {
             const renderedCards = resourcesContainer.querySelectorAll('.resource-card');
