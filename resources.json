@@ -940,5 +940,11 @@
         "Resource Text": "Build Accessible Tabs with JavaScript",
         "URL": "https://webcheatsheet.com/javascript/accessible-tabs-javascript",
         "Description": "A concise WebCheatSheet tutorial showing a JavaScript tabs pattern with ARIA roles and relationships, roving tabindex, arrow-key navigation, and synchronized panel visibility. Includes an HTML/JavaScript example and links to the W3C ARIA tabs pattern. Submitted by the publisher for editorial consideration."
+    },
+    {
+        "Category": "Guides & Cheat Sheets",
+        "Resource Text": "ColorPairLab: Contrast Ratio Rounding",
+        "URL": "https://colorpairlab.online/guides/contrast-rounding/",
+        "Description": "A free guide for designers and developers. It compares #777777 and #767676 on white, shows how WCAG contrast is calculated, and explains why the full ratio must be checked before rounding for display. Suggested on behalf of Ma Qing by an authorized assistant."
     }
 ]
