@@ -928,5 +928,11 @@
         "Resource Text": "Effeect Color Contrast Checker",
         "URL": "https://effeect.com/tools/color-contrast-checker/",
         "Description": "A free browser tool that calculates the contrast ratio between text and background colours and shows WCAG AA and AAA pass/fail results for normal and large text. No account is required. It checks colour contrast, not the accessibility of an entire website."
+    },
+    {
+        "Category": "Guides & Cheat Sheets",
+        "Resource Text": "How Radio France makes its radio transcripts findable and correctable",
+        "URL": "https://iadujour.fr/en/use-cases/radio-france-transcription-whisper-accessibilite.html",
+        "Description": "This case study is useful for accessibility reviewers testing an audio player. Can a listener open the transcript without playing the programme? Is there a way to report a misheard name or number, and can an editor find the corresponding passage in the recording? Radio France describes how it uses Whisper, which programmes it covers, and how listeners submit corrections at https://www.radiofrance.com/transcription-du-son. Our English guide links to that source and offers a short review exercise. Submitted by IA du Jour, the guide’s publisher."
     }
 ]
