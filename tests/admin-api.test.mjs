@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 import { verifyRequestOrigin } from "@netlify/identity";
 import { handleAdminRequest } from "../lib/admin-api.mjs";
 import { ICONS, checkData } from "../lib/resource-rules.mjs";
@@ -103,6 +104,9 @@ test("a save makes one commit on main without forcing it", async () => {
   assert.ok(!tree.tree[0].content.includes('"extra"'));
   assert.deepEqual(commit.parents, ["head"]);
   assert.deepEqual([ref.ref, ref.force], ["heads/main", false]);
+  assert.equal(JSON.stringify(body.resources, null, 4), tree.tree[0].content);
+  const gitVersion = execFileSync("git", ["hash-object", "--stdin"], { input: tree.tree[0].content }).toString().trim();
+  assert.equal(body.versions.resources, gitVersion);
 });
 
 test("renaming a category keeps its old name for shared links", async () => {

@@ -11,16 +11,19 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+html { scroll-padding-top: 4rem; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.5 system-ui, sans-serif; }
 header { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; justify-content: space-between; padding: 0.75rem 1.5rem; background: var(--panel); border-bottom: 1px solid var(--border); }
 .brand { margin: 0; font-weight: 700; }
-main { max-width: 44rem; margin: 0 auto; padding: 1.5rem; }
+main { max-width: 72rem; margin: 0 auto; padding: 1.5rem; }
 h1 { margin-top: 0; font-size: 1.75rem; line-height: 1.2; }
 h2 { font-size: 1.25rem; }
 a, .link { color: var(--accent); }
 label { display: block; margin-top: 1rem; font-weight: 600; }
-input { width: 100%; max-width: 26rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 0.375rem; }
+input, select, textarea { width: 100%; max-width: 32rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 0.375rem; }
 button { min-height: 2.75rem; margin-top: 1.25rem; padding: 0.5rem 1.25rem; font: inherit; font-weight: 600; color: var(--on-accent); background: var(--accent); border: 1px solid transparent; border-radius: 0.375rem; cursor: pointer; }
+button.secondary { color: var(--accent); background: var(--panel); border-color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
 button[aria-disabled="true"] { opacity: 0.7; cursor: progress; }
 .link { padding-inline: 0; background: none; text-decoration: underline; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -29,3 +32,33 @@ h1:focus { outline: none; }
 .error:not(:empty) { margin-bottom: 1rem; padding: 0.75rem 1rem; color: var(--error); border: 2px solid currentColor; border-radius: 0.375rem; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 0.5rem; text-align: left; border-bottom: 1px solid var(--border); }
+th { vertical-align: top; }
+td { vertical-align: top; }
+nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+nav a { padding: 0.5rem 0; }
+nav a[aria-current] { font-weight: 700; color: var(--text); text-decoration-thickness: 3px; }
+.account { display: flex; align-items: center; gap: 1rem; }
+.account button { margin: 0; }
+#status:empty { margin: 0; }
+#status:not(:empty) { position: sticky; top: 0; z-index: 1; margin: 0 0 1rem; padding: 0.5rem 1rem; background: var(--panel); border: 1px solid var(--border); border-radius: 0.375rem; }
+.filters, .bulk { display: flex; flex-wrap: wrap; gap: 0 1.5rem; align-items: end; }
+.filters > div, .bulk > div { flex: 1 1 16rem; max-width: 32rem; }
+.table-wrap { margin-top: 1rem; overflow-x: auto; }
+.address { display: block; max-width: 28rem; font-weight: 400; color: var(--muted); overflow-wrap: anywhere; }
+.actions { display: flex; gap: 0.5rem; }
+.actions button { margin: 0; padding: 0.25rem 0.75rem; min-height: 2.25rem; white-space: nowrap; }
+input[type="checkbox"] { width: 1.5rem; min-height: 1.5rem; height: 1.5rem; margin: 0; }
+input[type="color"] { display: block; width: 5rem; padding: 0.25rem; }
+.swatch { display: inline-block; width: 1rem; height: 1rem; margin-right: 0.5rem; vertical-align: -0.125rem; border: 1px solid var(--border); border-radius: 0.25rem; }
+#change-list { padding: 0; list-style: none; }
+#change-list li { margin-top: 1rem; padding: 1rem; background: var(--panel); border: 1px solid var(--border); border-radius: 0.375rem; }
+#change-list h2 { margin: 0; font-size: 1.1rem; }
+#change-list p { margin: 0.25rem 0; overflow-wrap: anywhere; }
+#change-list button { margin-top: 0.5rem; }
+dialog { width: min(36rem, calc(100vw - 2rem)); padding: 1.5rem; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 0.5rem; }
+dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+dialog h2 { margin-top: 0; }
+dialog button { margin-right: 0.5rem; }
+[aria-invalid="true"] { border: 2px solid var(--error); }
+.field-error { margin: 0.25rem 0 0; font-weight: 600; color: var(--error); }
+.field-error:empty { display: none; }

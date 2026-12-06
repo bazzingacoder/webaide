@@ -1,19 +1,8 @@
 import { acceptInvite, getUser, handleAuthCallback, login, logout, refreshSession, requestPasswordRecovery, updateUser } from "./identity.js";
+import { $, setError, setStatus, show } from "./ui.js";
+import { closeEditor, confirmLeaving, openEditor } from "./editor.js";
 
-const $ = id => document.getElementById(id);
-const views = ["loading", "login", "forgot", "password", "home"];
 let inviteToken = null;
-
-const setStatus = message => { $("status").textContent = message; };
-const setError = message => { $("error").textContent = message; };
-
-// Show one view and move focus to its heading, so screen readers announce it.
-function show(name, { focus = true } = {}) {
-    views.forEach(view => { $(`view-${view}`).hidden = view !== name; });
-    const heading = $(`view-${name}`).querySelector("h1");
-    document.title = name === "loading" ? "Webaide admin" : `${heading.textContent} - Webaide admin`;
-    if (focus) heading.focus();
-}
 
 // The login library keeps the server's status code on the original error.
 const statusOf = error => error.status ?? error.cause?.status;
@@ -45,52 +34,30 @@ function onSubmit(formId, action, describeError = explain) {
     });
 }
 
-async function showHome(user) {
-    $("user-email").textContent = user.email;
-    $("summary").hidden = true;
-    show("home");
+// Read the data and open the editing screens.
+async function showEditor() {
     setStatus("Loading resources…");
     try {
-        await refreshSession();
-        const response = await fetch("/api/admin/resources");
-        const data = await response.json();
-        if (response.status === 401) {
+        await openEditor();
+        $("logout").hidden = false;
+    } catch (error) {
+        setStatus("");
+        if (error.status === 401) {
             await logout().catch(() => {});
             show("login");
-            setStatus("");
             setError("Your login has expired. Please log in again.");
             return;
         }
-        if (!response.ok) throw new Error(data.message);
-
-        const counts = new Map();
-        data.resources.forEach(item => counts.set(item.categoryId, (counts.get(item.categoryId) || 0) + 1));
-        $("category-rows").replaceChildren(...data.categories.map(category => {
-            const row = document.createElement("tr");
-            const name = document.createElement("th");
-            name.scope = "row";
-            name.textContent = category.name;
-            const count = document.createElement("td");
-            count.textContent = counts.get(category.id) || 0;
-            row.append(name, count);
-            return row;
-        }));
-        $("totals").textContent = `${data.resources.length} resources in ${data.categories.length} categories.`;
-        $("save-note").textContent = data.canSave ? "" : "This is a preview site. Changes made here are never saved.";
-        $("summary").hidden = false;
-        setStatus("Resources loaded.");
-    } catch (error) {
-        setStatus("");
-        setError(error instanceof SyntaxError || error instanceof TypeError || !error.message
-            ? "The resources could not be loaded. Please try again."
-            : error.message);
+        $("logout").hidden = false;
+        show("failed");
+        setError(error.message);
     }
 }
 
 onSubmit("login-form", async () => {
-    const user = await login($("login-email").value, $("login-password").value);
+    await login($("login-email").value, $("login-password").value);
     $("login-form").reset();
-    await showHome(user);
+    await showEditor();
 });
 
 onSubmit("forgot-form", async () => {
@@ -106,25 +73,28 @@ onSubmit("forgot-form", async () => {
 
 onSubmit("password-form", async () => {
     const password = $("new-password").value;
-    let user;
     if (inviteToken) {
         // acceptInvite() does not set the cookie our server checks, so log in as well.
         const { email } = await acceptInvite(inviteToken, password);
         inviteToken = null;
-        user = await login(email, password);
+        await login(email, password);
     } else {
-        user = await updateUser({ password });
+        await updateUser({ password });
     }
     $("password-form").reset();
-    await showHome(user);
+    await showEditor();
 }, error => statusOf(error) ? "That link has expired or was already used. Ask for a new one." : explain(error));
 
 $("show-forgot").addEventListener("click", () => { setError(""); setStatus(""); show("forgot"); });
 $("show-login").addEventListener("click", () => { setError(""); setStatus(""); show("login"); });
+$("retry").addEventListener("click", () => { setError(""); showEditor(); });
 $("logout").addEventListener("click", async () => {
     setError("");
+    if (!(await confirmLeaving())) return;
     try {
         await logout();
+        closeEditor();
+        $("logout").hidden = true;
         show("login");
         setStatus("You are logged out.");
     } catch {
@@ -146,7 +116,7 @@ async function start() {
         return setError("That link has expired or was already used. Ask for a new one.");
     }
     const user = await getUser().catch(() => null);
-    if (user) await showHome(user);
+    if (user) await showEditor();
     else show("login", { focus: false });
 }
 
