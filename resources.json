@@ -609,13 +609,6 @@
         "Description": "Tests WCAG 2.1 compliance using automated and guided accessibility checks."
     },
     {
-        "id": "r-3503a7060c",
-        "categoryId": "auditing-testing",
-        "Resource Text": "A11Y inspect",
-        "URL": "https://www.barrierbreak.com/a11yinspect/",
-        "Description": "Audits web accessibility and evaluates WCAG 2.1 compliance with detailed reports."
-    },
-    {
         "id": "r-a0d2f79dc4",
         "categoryId": "auditing-testing",
         "Resource Text": "Target size bookmarklet",
