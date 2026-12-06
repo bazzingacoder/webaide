@@ -1,4 +1,15 @@
+const { randomUUID } = require("crypto");
 const { Octokit } = require("@octokit/rest");
+
+const badRequest = message => ({ statusCode: 400, body: JSON.stringify({ message }) });
+
+function isWebURL(value) {
+  try {
+    return ["http:", "https:"].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+}
 
 exports.handler = async function(event) {
   // 1. GITHUB AND REPO CONFIGURATION
@@ -13,12 +24,17 @@ exports.handler = async function(event) {
   const formData = new URLSearchParams(event.body);
   
   // 4. Get the new resource details
+  const field = name => (formData.get(name) || "").trim();
   const newResource = {
-    Category: formData.get('resource-category'),
-    "Resource Text": formData.get('resource-title'),
-    URL: formData.get('resource-url'),
-    Description: formData.get('resource-description') || "",
+    id: `r-${randomUUID()}`,
+    categoryId: field('resource-category'),
+    "Resource Text": field('resource-title'),
+    URL: field('resource-url'),
+    Description: field('resource-description'),
   };
+
+  if (!newResource["Resource Text"]) return badRequest("Please enter a resource title.");
+  if (!isWebURL(newResource.URL)) return badRequest("Please enter a full web address starting with https://.");
 
   // Create a unique branch name for the submission
   const branchName = `submission-${Date.now()}`;
@@ -38,6 +54,16 @@ exports.handler = async function(event) {
       path: 'resources.json',
       ref: latestCommitSha,
     });
+
+    const { data: categoriesFile } = await octokit.repos.getContent({
+      owner: REPO_OWNER,
+      repo: REPO_NAME,
+      path: 'categories.json',
+      ref: latestCommitSha,
+    });
+    const categories = JSON.parse(Buffer.from(categoriesFile.content, 'base64').toString('utf8'));
+    const category = categories.find(item => item.id === newResource.categoryId);
+    if (!category) return badRequest("Please choose a category from the list.");
 
     const content = Buffer.from(currentFile.content, 'base64').toString('utf8');
     const resources = JSON.parse(content);
@@ -75,7 +101,7 @@ exports.handler = async function(event) {
       title: `New Resource Submission: ${newResource['Resource Text']}`,
       head: branchName,
       base: 'main',
-      body: `A new resource has been submitted via the website form.\n\nPlease review the changes and merge if approved.\n\n**Details:**\n- **Title:** ${newResource['Resource Text']}\n- **URL:** ${newResource.URL}\n- **Category:** ${newResource.Category}\n- **Description:** ${newResource.Description}`,
+      body: `A new resource has been submitted via the website form.\n\nPlease review the changes and merge if approved.\n\n**Details:**\n- **Title:** ${newResource['Resource Text']}\n- **URL:** ${newResource.URL}\n- **Category:** ${category.name}\n- **Description:** ${newResource.Description}`,
     });
 
     return {

@@ -1,0 +1,65 @@
+[
+    {
+        "id": "accessibility-standards",
+        "name": "Accessibility Standards",
+        "icon": "globe",
+        "color": "#6366f1",
+        "aliases": []
+    },
+    {
+        "id": "useful-tools",
+        "name": "Useful tools, resources and references",
+        "icon": "monitor",
+        "color": "#10b981",
+        "aliases": []
+    },
+    {
+        "id": "guides",
+        "name": "Guides & Cheat Sheets",
+        "icon": "book",
+        "color": "#f59e0b",
+        "aliases": []
+    },
+    {
+        "id": "checklists",
+        "name": "Checklists",
+        "icon": "check-badge",
+        "color": "#3b82f6",
+        "aliases": []
+    },
+    {
+        "id": "auditing-testing",
+        "name": "Auditing and Testing tools",
+        "icon": "nodes",
+        "color": "#06b6d4",
+        "aliases": []
+    },
+    {
+        "id": "certificates",
+        "name": "License/Certificates",
+        "icon": "certificate",
+        "color": "#8b5cf6",
+        "aliases": []
+    },
+    {
+        "id": "other",
+        "name": "Other",
+        "icon": "list",
+        "color": "#ec4899",
+        "aliases": []
+    },
+    {
+        "id": "wai-must-read",
+        "name": "Other must read resources from web accessibility initiative",
+        "icon": "book",
+        "color": "#a78bfa",
+        "aliases": []
+    },
+    {
+        "id": "blogs-people",
+        "name": "blogs / people / other resources to follow",
+        "icon": "people",
+        "color": "#f97316",
+        "aliases": []
+    }
+]
