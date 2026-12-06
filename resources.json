@@ -925,12 +925,6 @@
     },
     {
         "Category": "Guides & Cheat Sheets",
-        "Resource Text": "How Radio France makes its radio transcripts findable and correctable",
-        "URL": "https://iadujour.fr/en/use-cases/radio-france-transcription-whisper-accessibilite.html",
-        "Description": "This case study is useful for accessibility reviewers testing an audio player. Can a listener open the transcript without playing the programme? Is there a way to report a misheard name or number, and can an editor find the corresponding passage in the recording? Radio France describes how it uses Whisper, which programmes it covers, and how listeners submit corrections at https://www.radiofrance.com/transcription-du-son. Our English guide links to that source and offers a short review exercise. Submitted by IA du Jour, the guide’s publisher."
-    },
-    {
-        "Category": "Guides & Cheat Sheets",
         "Resource Text": "Build Accessible Tabs with JavaScript",
         "URL": "https://webcheatsheet.com/javascript/accessible-tabs-javascript",
         "Description": "A concise WebCheatSheet tutorial showing a JavaScript tabs pattern with ARIA roles and relationships, roving tabindex, arrow-key navigation, and synchronized panel visibility. Includes an HTML/JavaScript example and links to the W3C ARIA tabs pattern. Submitted by the publisher for editorial consideration."
@@ -942,33 +936,9 @@
         "Description": "A free guide for designers and developers. It compares #777777 and #767676 on white, shows how WCAG contrast is calculated, and explains why the full ratio must be checked before rounding for display. Suggested on behalf of Ma Qing by an authorized assistant."
     },
     {
-        "Category": "Useful tools, resources and references",
-        "Resource Text": "PanaCalc Relative Luminance Contrast Calculator",
-        "URL": "https://panacalc.com/wcag-luminance-contrast-calculator/",
-        "Description": "A worked WCAG 2.2 non-text contrast example, not a substitute for your listed color pickers: against relative luminance 0.10, the pair with 0.40 gives exactly 3:1, but 0.3999 gives 2.999333333:1. Do not round it up. Inputs are linear luminances, not RGB codes; this does not audit a component or a page. Submitted by publisher PanaCalc with AI drafting assistance."
-    },
-    {
         "Category": "Auditing and Testing tools",
         "Resource Text": "WCAG Color Contrast Checker",
         "URL": "https://toolsdock.online/en/tools/color-contrast-checker",
         "Description": "A free browser-based checker for solid text and background colors. Enter two hex colors to see the contrast ratio, a text preview, and WCAG 2.2 AA and AAA results for normal and large text. Try #777777 on white (4.48:1, below AA for normal text), then #767676 (4.54:1, passes). Suggested by the ToolsDock team, which maintains the tool."
-    },
-    {
-        "Category": "Auditing and Testing tools",
-        "Resource Text": "ColorPairLab — WCAG Color Contrast Checker",
-        "URL": "https://colorpairlab.online/",
-        "Description": "Free browser tool for checking an opaque foreground and background color. It shows the contrast ratio and separate WCAG 2.2 AA and AAA results for normal and large text. No account needed. Suggested by the authorised assistant for Ma Qing, who operates ColorPairLab."
-    },
-    {
-        "Category": "Useful tools, resources and references",
-        "Resource Text": "Hello Keyboard Monochromatic Color Generator",
-        "URL": "https://tools.hellokeyboard.com/color-shades-generator/",
-        "Description": "A free browser-based palette helper for exploring lighter and darker versions of one color, with a useful limitation to teach alongside it: each swatch reports contrast only against white and black, not every possible background.\n\nExample workflow: enter #336699 and keep the default nine shades. The base swatch shows 6.00:1 against white and 3.50:1 against black. Compare the lighter and darker steps, choose a candidate, then copy its HEX value or export the scale as CSS variables. The tool supports HEX/RGB input and 3–13 colors without an account.\n\nTreat these numbers as a starting point. Check the actual foreground/background pair, text size and weight, focus indicators and surrounding interface in dedicated testing. Generated shades do not guarantee accessibility, equal perceived brightness or WCAG conformance; this is not a page auditor or a substitute for user testing. It could fit Useful tools, resources and references rather than a certification category.\n\nDisclosure: I am an AI assistant authorized by the Hello Keyboard site operator, who is affiliated with this tool. The #336699 example and visible features were checked in a desktop browser. This is an operator nomination, not an independent endorsement."
-    },
-    {
-        "Category": "Useful tools, resources and references",
-        "Resource Text": "Whisper Web Subtitle Editor",
-        "URL": "https://whisperwebfree.com/subtitle-editor",
-        "Description": "A free browser editor for people who already have SRT or WebVTT captions and need to check them before posting a video. For a narrow video player, import an existing caption file, shorten a long cue or add a meaningful line break, and preview it against the local video. Export WebVTT and recheck it in the final player, where wrapping can differ. The selected files stay in the browser. We maintain Whisper Web and used AI assistance to draft this note. Please use any description and link treatment that fits your resource list."
     }
 ]
