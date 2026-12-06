@@ -934,5 +934,11 @@
         "Resource Text": "How Radio France makes its radio transcripts findable and correctable",
         "URL": "https://iadujour.fr/en/use-cases/radio-france-transcription-whisper-accessibilite.html",
         "Description": "This case study is useful for accessibility reviewers testing an audio player. Can a listener open the transcript without playing the programme? Is there a way to report a misheard name or number, and can an editor find the corresponding passage in the recording? Radio France describes how it uses Whisper, which programmes it covers, and how listeners submit corrections at https://www.radiofrance.com/transcription-du-son. Our English guide links to that source and offers a short review exercise. Submitted by IA du Jour, the guide’s publisher."
+    },
+    {
+        "Category": "Guides & Cheat Sheets",
+        "Resource Text": "Build Accessible Tabs with JavaScript",
+        "URL": "https://webcheatsheet.com/javascript/accessible-tabs-javascript",
+        "Description": "A concise WebCheatSheet tutorial showing a JavaScript tabs pattern with ARIA roles and relationships, roving tabindex, arrow-key navigation, and synchronized panel visibility. Includes an HTML/JavaScript example and links to the W3C ARIA tabs pattern. Submitted by the publisher for editorial consideration."
     }
 ]
