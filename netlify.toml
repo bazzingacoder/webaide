@@ -7,3 +7,13 @@
   to = "https://webaide.in/:splat"
   status = 301
   force = true
+
+# The admin page may only run Webaide's own code.
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    X-Content-Type-Options = "nosniff"
+    X-Robots-Tag = "noindex"
+    Referrer-Policy = "no-referrer"
+    Cache-Control = "no-cache"

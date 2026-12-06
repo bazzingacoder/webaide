@@ -2,9 +2,14 @@
   "name": "webaide",
   "version": "1.0.0",
   "scripts": {
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js tests/*.test.mjs",
+    "build:identity": "esbuild admin/identity-entry.mjs --bundle --format=esm --minify --target=es2022 --legal-comments=eof --outfile=admin/identity.js"
   },
   "dependencies": {
+    "@netlify/identity": "^2.0.1",
     "@octokit/rest": "^20.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
