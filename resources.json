@@ -982,5 +982,11 @@
         "Resource Text": "The Accessibility Pass: How to Edit AI-Assisted Writing for More Readers",
         "URL": "https://aiundetectable.com/posts/the-accessibility-pass-edit-ai-writing-for-more-readers",
         "Description": "A free guide from the AI Undetectable team for checking AI-assisted web copy before publication. It covers descriptive links, error messages that explain how to recover, reading order, and manual keyboard and screen-reader checks on the finished page."
+    },
+    {
+        "Category": "Useful tools, resources and references",
+        "Resource Text": "AltText.io",
+        "URL": "https://alttext.io/",
+        "Description": "AltText.io drafts image descriptions for publishers maintaining WordPress media libraries or other sites. Review each suggestion for accuracy and edit it to reflect why the image appears on the page. A WordPress plugin and REST API are available, and the free plan includes 25 image credits per month."
     }
 ]
