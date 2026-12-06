@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Webaide admin</title>
+    <link rel="stylesheet" href="/admin/admin.css">
+    <script type="module" src="/admin/admin.js"></script>
+</head>
+<body>
+    <header>
+        <p class="brand">Webaide admin</p>
+        <a href="/">View website</a>
+    </header>
+
+    <main>
+        <p id="status" role="status"></p>
+        <div id="error" class="error" role="alert"></div>
+
+        <section id="view-loading">
+            <h1>Webaide admin</h1>
+            <p>Loading…</p>
+            <noscript><p>The admin page needs JavaScript.</p></noscript>
+        </section>
+
+        <section id="view-login" hidden>
+            <h1 tabindex="-1">Log in</h1>
+            <form id="login-form">
+                <label for="login-email">Email</label>
+                <input id="login-email" type="email" autocomplete="username" required>
+                <label for="login-password">Password</label>
+                <input id="login-password" type="password" autocomplete="current-password" required>
+                <button type="submit">Log in</button>
+            </form>
+            <button type="button" class="link" id="show-forgot">Forgot your password?</button>
+        </section>
+
+        <section id="view-forgot" hidden>
+            <h1 tabindex="-1">Reset your password</h1>
+            <form id="forgot-form">
+                <label for="forgot-email">Email</label>
+                <input id="forgot-email" type="email" autocomplete="username" required>
+                <button type="submit">Send reset link</button>
+            </form>
+            <button type="button" class="link" id="show-login">Back to log in</button>
+        </section>
+
+        <section id="view-password" hidden>
+            <h1 tabindex="-1">Choose a password</h1>
+            <form id="password-form">
+                <label for="new-password">New password</label>
+                <input id="new-password" type="password" autocomplete="new-password" minlength="12" aria-describedby="password-hint" required>
+                <p id="password-hint" class="hint">Use at least 12 characters.</p>
+                <button type="submit">Save password</button>
+            </form>
+        </section>
+
+        <section id="view-home" hidden>
+            <h1 tabindex="-1">Dashboard</h1>
+            <p>Logged in as <strong id="user-email"></strong>.</p>
+            <div id="summary" hidden>
+                <h2>Resources by category</h2>
+                <p id="totals"></p>
+                <table>
+                    <thead><tr><th scope="col">Category</th><th scope="col">Resources</th></tr></thead>
+                    <tbody id="category-rows"></tbody>
+                </table>
+                <p id="save-note"></p>
+            </div>
+            <button type="button" id="logout">Log out</button>
+        </section>
+    </main>
+</body>
+</html>

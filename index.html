@@ -18,6 +18,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
+    <script>
+      // Netlify's invite and password emails link to the home page. Send them on to
+      // the admin page, clearing the address first so no other script sees the token.
+      if (/^#(invite|recovery|confirmation|email_change)_token=/.test(location.hash)) {
+        const tokenHash = location.hash;
+        history.replaceState(null, '', location.pathname);
+        location.replace('/admin/' + tokenHash);
+      }
+    </script>
+
     <script src="https://cdn.tailwindcss.com"></script>
 
     <link rel="stylesheet" href="style.css">
