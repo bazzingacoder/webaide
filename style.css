@@ -1030,6 +1030,53 @@ header.is-scrolled + main #search-and-filter-controls {
   border-color: var(--color-brand-primary);
 }
 
+.form-input[aria-invalid="true"] {
+  border: 2px solid var(--color-form-error);
+}
+
+.form-hint,
+.form-check,
+.submission-rules {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.form-hint {
+  margin-top: var(--space-2);
+}
+
+.submission-rules ul {
+  margin-top: var(--space-1);
+  padding-left: var(--space-5);
+  list-style: disc;
+}
+
+.form-check {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.form-check input {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+#feedback-modal {
+  --color-form-error: hsl(0, 74%, 42%);
+}
+
+.dark #feedback-modal {
+  --color-form-error: hsl(0, 100%, 82%);
+}
+
+.form-error:not(:empty) {
+  margin-top: var(--space-4);
+  font-weight: 700;
+  color: var(--color-form-error);
+}
+
 fieldset {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);

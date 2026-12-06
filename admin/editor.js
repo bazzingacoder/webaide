@@ -1,9 +1,9 @@
 import { refreshSession } from "./identity.js";
 import { $, confirmAction, el, plural, setError, setStatus, show } from "./ui.js";
-import { ICONS, checkData } from "../lib/resource-rules.mjs";
+import { ICONS, addressKey, checkData, isWebURL } from "../lib/resource-rules.mjs";
 import { deleteCategory, listChanges, mergeCategory, moveCategory, moveResources, newCategoryId, undoChange, upsert } from "../lib/draft.mjs";
 
-const VIEWS = ["resources", "categories", "review"];
+const VIEWS = ["resources", "categories", "submissions", "review"];
 const FIELD_NAMES = { "Resource Text": "Title", URL: "Web address", categoryId: "Category", Description: "Description", name: "Name", icon: "Icon", color: "Card glow color" };
 
 let original = null; // what is published
@@ -11,16 +11,18 @@ let draft = null; // what is being edited
 let versions = null;
 let changes = [];
 let publishing = false;
+let submissions = []; // suggestions waiting for a decision
+let submissionNote = "";
 const selected = new Set();
 
 //================================================================
 // Loading and saving
 //================================================================
-async function request(options) {
+async function request(options, path = "resources") {
     await refreshSession().catch(() => {});
     let response, body;
     try {
-        response = await fetch("/api/admin/resources", options);
+        response = await fetch(`/api/admin/${path}`, options);
         body = await response.json();
     } catch {
         throw Object.assign(new Error("The server could not be reached. Check your connection and try again."), { status: 0 });
@@ -50,14 +52,31 @@ export async function openEditor() {
     render();
     route();
     setStatus(`${plural(draft.resources.length, "resource")} loaded.`);
+    loadSubmissions(); // not waited for, so a slow inbox never blocks editing
+}
+
+async function loadSubmissions() {
+    submissionNote = "Loading submissions…";
+    renderSubmissions();
+    try {
+        const data = await request(undefined, "submissions");
+        submissions = data.submissions;
+        const more = data.total - submissions.length;
+        submissionNote = more > 0 ? `Showing the oldest ${submissions.length}. Another ${more} will appear once you have dealt with some of these.` : "";
+    } catch (error) {
+        submissions = [];
+        submissionNote = `The submissions could not be loaded. ${error.message}`;
+    }
+    if (draft) renderSubmissions();
 }
 
 export function closeEditor() {
     original = draft = versions = null;
     changes = [];
+    submissions = [];
     selected.clear();
     $("admin-nav").hidden = true;
-    ["resource-rows", "category-rows", "change-list"].forEach(id => $(id).replaceChildren());
+    ["resource-rows", "category-rows", "submission-list", "change-list"].forEach(id => $(id).replaceChildren());
     history.replaceState(null, "", location.pathname);
 }
 
@@ -123,6 +142,7 @@ function render() {
     fillCategories($("move-target"), { first: "Choose a category" });
     renderResources();
     renderCategories();
+    renderSubmissions();
     renderReview();
 }
 
@@ -207,6 +227,42 @@ function describe(change) {
     return { title: `${verb} ${type}: ${name}`, details };
 }
 
+const hasResource = (data, id) => data.resources.some(item => item.id === id);
+const findTwin = (url, id) => draft.resources.find(other => other.id !== id && addressKey(other.URL) === addressKey(url));
+// The category may have been renamed or merged since the resource was suggested.
+const currentCategory = id => draft.categories.find(category => category.id === id || category.aliases.includes(id));
+
+function renderSubmissions() {
+    const waiting = submissions.filter(({ resource }) => !hasResource(draft, resource.id));
+    $("submission-count").textContent = `(${waiting.length})`;
+    $("submission-summary").textContent = submissionNote || (submissions.length ? `${plural(waiting.length, "submission")} waiting for a decision.` : "There are no submissions waiting.");
+    $("submission-list").replaceChildren(...submissions.map(submission => {
+        const { number, date, resource } = submission;
+        const title = resource["Resource Text"] || "Untitled";
+        const published = hasResource(original, resource.id);
+        const approved = !published && hasResource(draft, resource.id);
+        const twin = !published && !approved && findTwin(resource.URL, resource.id);
+        const button = (key, text, onclick, secondary = true) =>
+            el("button", { type: "button", class: secondary ? "secondary" : null, "aria-label": `${text}: ${title}`, "data-key": `${key}-${number}`, onclick }, text);
+        return el("li", {},
+            el("h2", {}, title),
+            isWebURL(resource.URL)
+                ? el("p", {}, el("a", { href: resource.URL, target: "_blank", rel: "noopener noreferrer" }, `${resource.URL} (opens in a new tab)`))
+                : el("p", {}, `Not a valid web address: ${resource.URL}`),
+            el("p", {}, resource.Description || "No description."),
+            el("p", {}, `Category: ${currentCategory(resource.categoryId)?.name ?? "not chosen"}. Suggested on ${new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.`),
+            twin ? el("p", { class: "note" }, `Already listed as “${twin["Resource Text"]}”.`) : null,
+            approved ? el("p", { class: "note" }, "In your draft. Not live until you publish.") : null,
+            published ? el("p", { class: "note" }, "Already published. You can remove it from this list.") : null,
+            el("div", { class: "card-actions" },
+                ...(published ? [button("reject", "Remove from list", () => rejectSubmission(submission, true))]
+                    : approved ? [button("unapprove", "Take out of draft", () => unapprove(submission))]
+                    : [button("approve", "Check and approve", () => approveSubmission(submission), false), button("reject", "Reject", () => rejectSubmission(submission))])
+            )
+        );
+    }));
+}
+
 function renderReview() {
     $("review-summary").textContent = changes.length
         ? `You have ${plural(changes.length, "unpublished change")}. The website updates a minute or two after you publish.`
@@ -257,27 +313,26 @@ function openForm(name, { title, values, save }) {
 
 const errorsFor = (data, id) => (checkData(data).errors ?? []).filter(error => error.id === id);
 
-function editResource(existing) {
+function editResource(existing, { suggestion, focusKey } = {}) {
     let acceptedAddress = existing?.URL;
     fillCategories($("field-category"), { first: "Choose a category" });
     openForm("resource", {
-        title: existing ? "Edit resource" : "Add resource",
-        values: existing ?? { "Resource Text": "", URL: "", categoryId: $("resource-filter").value, Description: "" },
+        title: suggestion ? "Check and approve" : existing ? "Edit resource" : "Add resource",
+        values: existing ?? suggestion ?? { "Resource Text": "", URL: "", categoryId: $("resource-filter").value, Description: "" },
         save: values => {
-            const id = existing?.id ?? `r-${crypto.randomUUID()}`;
+            const id = existing?.id ?? suggestion?.id ?? `r-${crypto.randomUUID()}`;
             const item = { id, categoryId: values.categoryId, "Resource Text": values["Resource Text"], URL: values.URL, Description: values.Description };
             const next = { ...draft, resources: upsert(draft.resources, item) };
             const errors = errorsFor(next, id);
             if (errors.length) return errors;
 
-            const address = url => url.replace(/\/$/, "").toLowerCase();
-            const twin = draft.resources.find(other => other.id !== id && address(other.URL) === address(item.URL));
+            const twin = findTwin(item.URL, id);
             if (twin && acceptedAddress !== item.URL) {
                 acceptedAddress = item.URL;
                 return [{ field: "URL", message: `“${twin["Resource Text"]}” already uses this address. To keep both, save again.` }];
             }
             $("resource-dialog").close();
-            update(next, `${existing ? "Updated" : "Added"} ${item["Resource Text"]} in your draft. Not live until you publish.`, [`edit-${id}`]);
+            update(next, `${suggestion ? "Approved" : existing ? "Updated" : "Added"} ${item["Resource Text"]} in your draft. Not live until you publish.`, [focusKey ?? `edit-${id}`]);
         },
     });
 }
@@ -314,6 +369,52 @@ function openMerge(category) {
         update(mergeCategory(draft, category.id, target), `Merged ${category.name} into ${categoryName(target)} in your draft. Not live until you publish.`, [`edit-${target}`]);
     };
     $("merge-dialog").showModal();
+}
+
+//================================================================
+// Submissions
+//================================================================
+function approveSubmission({ number, resource }) {
+    const suggestion = { ...resource, categoryId: currentCategory(resource.categoryId)?.id ?? "" };
+    editResource(null, { suggestion, focusKey: `unapprove-${number}` });
+}
+
+function unapprove({ number, resource }) {
+    update(
+        { ...draft, resources: draft.resources.filter(item => item.id !== resource.id) },
+        `${resource["Resource Text"]} is waiting for a decision again.`,
+        [`approve-${number}`]
+    );
+}
+
+async function rejectSubmission(submission, published = false) {
+    const title = submission.resource["Resource Text"] || "Untitled";
+    const yes = published || await confirmAction({
+        title: "Reject this submission?",
+        text: `“${title}” will be removed from this list now. You can still find it among the closed pull requests on GitHub.`,
+        yes: "Reject",
+    });
+    if (!yes) return;
+    setError("");
+    setStatus("Please wait…");
+    try {
+        const result = await request({
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ reject: submission.number }),
+        }, "submissions");
+        if (!result.saved) {
+            setStatus(result.message);
+            return;
+        }
+        const index = submissions.indexOf(submission);
+        const next = submissions[index + 1] ?? submissions[index - 1];
+        submissions = submissions.filter(item => item !== submission);
+        update(draft, published ? `Removed ${title} from the list.` : `Rejected ${title}.`, next ? ["approve", "unapprove", "reject"].map(key => `${key}-${next.number}`) : []);
+    } catch (error) {
+        setStatus("");
+        setError(error.status === 401 ? "Your login has expired. Open this page in a new tab, log in there, then come back and try again." : error.message);
+    }
 }
 
 //================================================================
@@ -365,11 +466,12 @@ async function publish() {
     $("admin-nav").inert = $("change-list").inert = $("discard").inert = true;
     setError("");
     setStatus("Publishing…");
+    const approvedNumbers = submissions.filter(({ resource }) => hasResource(draft, resource.id)).map(({ number }) => number);
     try {
         const result = await request({
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ...draft, versions }),
+            body: JSON.stringify({ ...draft, versions, submissions: approvedNumbers }),
         });
         if (!result.saved) {
             setStatus(`${result.message} Your changes passed every check.`);
@@ -377,6 +479,7 @@ async function publish() {
         }
         const count = changes.length;
         useData(result);
+        submissions = submissions.filter(({ number }) => !approvedNumbers.includes(number) || result.notClosed.includes(number));
         render();
         // Focus the message itself, so it is seen and read out straight away.
         setStatus("");
@@ -418,6 +521,11 @@ $("add-resource").addEventListener("click", () => editResource());
 $("add-category").addEventListener("click", () => editCategory());
 $("publish").addEventListener("click", publish);
 $("discard").addEventListener("click", discard);
+$("refresh-submissions").addEventListener("click", async () => {
+    setError("");
+    await loadSubmissions();
+    setStatus($("submission-summary").textContent);
+});
 
 function filterChanged() {
     renderResources();

@@ -309,57 +309,77 @@ document.addEventListener('DOMContentLoaded', async () => {
         modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) hideModal(); });
         modalOverlay.addEventListener('keydown', handleModalTrapFocus);
         
-        submissionTypeRadios.forEach(radio => {
-            radio.addEventListener('change', (e) => {
-                const selectedValue = e.target.value;
-                const feedbackTextarea = feedbackFields.querySelector('textarea');
-                
-                feedbackFields.classList.toggle('hidden', selectedValue !== 'feedback');
-                resourceFields.classList.toggle('hidden', selectedValue !== 'resource');
-
-                feedbackTextarea.required = selectedValue === 'feedback';
-                resourceFields.querySelectorAll('input[required], select[required]').forEach(input => {
-                    input.required = selectedValue === 'resource';
-                });
-            });
-        });
+        submissionTypeRadios.forEach(radio => radio.addEventListener('change', showSubmissionFields));
+        showSubmissionFields();
 
         const feedbackForm = document.getElementById('feedback-form');
         feedbackForm.addEventListener('submit', handleFormSubmit);
     }
 
+    // Show the fields for the chosen type. Hidden fields are disabled, so the
+    // browser neither requires nor sends them.
+    function showSubmissionFields() {
+        const type = document.querySelector('input[name="submission-type"]:checked')?.value;
+        [[feedbackFields, 'feedback'], [resourceFields, 'resource']].forEach(([group, name]) => {
+            group.classList.toggle('hidden', type !== name);
+            group.querySelectorAll('input, select, textarea').forEach(field => { field.disabled = type !== name; });
+        });
+        showSubmissionError('');
+    }
+
+    function showSubmissionError(message, fieldId) {
+        document.getElementById('submission-error').textContent = message;
+        const hint = field => (field.id === 'resource-description' ? 'description-hint' : '');
+        resourceFields.querySelectorAll('[aria-invalid]').forEach(field => {
+            field.removeAttribute('aria-invalid');
+            field.setAttribute('aria-describedby', hint(field));
+        });
+        const field = fieldId && resourceFields.querySelector(`#${CSS.escape(fieldId)}`);
+        if (field) {
+            field.setAttribute('aria-invalid', 'true');
+            field.setAttribute('aria-describedby', `submission-error ${hint(field)}`.trim());
+            field.focus();
+        }
+    }
+
     async function handleFormSubmit(event) {
         const form = event.target;
         const formData = new FormData(form);
-        const submissionType = formData.get('submission-type');
 
-        if (submissionType === 'resource') {
-            event.preventDefault(); 
-
-            try {
-                const response = await fetch('/.netlify/functions/submit-resource', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: new URLSearchParams(formData).toString(),
-                });
-
-                if (response.ok) {
-                    showToast('Resource submitted successfully! A Pull Request will be created.', 'success');
-                    form.reset();
-                    hideModal();
-                } else if (response.status === 400) {
-                    const { message } = await response.json();
-                    showToast(message, 'error');
-                } else {
-                    throw new Error('Function submission failed.');
-                }
-            } catch (error) {
-                console.error('Submission error:', error);
-                showToast('Submission error. Please try again later.', 'error');
-            }
-        } else {
+        if (formData.get('submission-type') !== 'resource') {
             // "feedback" submission let it process standard Netlify post
             showToast('Feedback submitted successfully. Thank you!', 'success');
+            return;
+        }
+
+        event.preventDefault();
+        const button = document.getElementById('submission-button');
+        if (button.getAttribute('aria-disabled') === 'true') return;
+        button.setAttribute('aria-disabled', 'true');
+        button.textContent = 'Sending…';
+        showSubmissionError('');
+
+        try {
+            const response = await fetch('/.netlify/functions/submit-resource', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams(formData).toString(),
+            });
+            const { message, field } = await response.json();
+            if (response.ok) {
+                form.reset();
+                showSubmissionFields();
+                hideModal();
+                showToast(message, 'success');
+            } else {
+                showSubmissionError(message, field);
+            }
+        } catch (error) {
+            console.error('Submission error:', error);
+            showSubmissionError('Your resource could not be sent. Please check your connection and try again.');
+        } finally {
+            button.removeAttribute('aria-disabled');
+            button.textContent = 'Submit';
         }
     }
 
@@ -371,13 +391,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (type === 'report-issue') {
             modalTitle.textContent = `Report an Issue / Suggest Edit`;
             document.getElementById('type-feedback').checked = true;
-            document.getElementById('type-feedback').dispatchEvent(new Event('change'));
+            showSubmissionFields();
             contextInput.value = `Issue with resource: ${resourceTitle}`;
         } else {
             modalTitle.textContent = 'Submit Feedback or Suggest a Resource';
             contextInput.value = 'General Feedback';
         }
         
+        showSubmissionError('');
         elementToFocusOnClose = document.activeElement;
         modalOverlay.style.display = 'flex';
         setTimeout(() => document.getElementById('submitter-name').focus(), 100);

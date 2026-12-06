@@ -304,9 +304,17 @@
                 </div>
 
                 <div id="resource-fields" class="hidden space-y-4">
+                    <div class="submission-rules">
+                        <p>Webaide features resources that are:</p>
+                        <ul>
+                            <li>about accessibility</li>
+                            <li>free to use and in English</li>
+                            <li>not promoting a paid product or service</li>
+                        </ul>
+                    </div>
                     <div>
                         <label for="resource-title" class="form-label">Resource Title <span class="text-red-500">*</span></label>
-                        <input type="text" id="resource-title" name="resource-title" required class="form-input">
+                        <input type="text" id="resource-title" name="resource-title" required maxlength="120" class="form-input">
                     </div>
                     <div>
                         <label for="resource-category" class="form-label">Category <span class="text-red-500">*</span></label>
@@ -315,17 +323,24 @@
                         </select>
                     </div>
                     <div>
-                        <label for="resource-description" class="form-label">Description (Optional)</label>
-                        <textarea id="resource-description" name="resource-description" rows="3" class="form-input"></textarea>
+                        <label for="resource-description" class="form-label">Description <span class="text-red-500">*</span></label>
+                        <textarea id="resource-description" name="resource-description" rows="3" required maxlength="300" aria-describedby="description-hint" class="form-input"></textarea>
+                        <p id="description-hint" class="form-hint">Say what it offers in one or two sentences, up to 300 characters.</p>
                     </div>
                     <div>
                         <label for="resource-url" class="form-label">URL <span class="text-red-500">*</span></label>
                         <input type="url" id="resource-url" name="resource-url" placeholder="https://example.com" required class="form-input">
                     </div>
+                    <div class="form-check">
+                        <input type="checkbox" id="resource-rules" name="resource-rules" value="yes" required>
+                        <label for="resource-rules">This resource follows the rules above. <span class="text-red-500">*</span></label>
+                    </div>
                 </div>
 
+                <p id="submission-error" class="form-error" role="alert"></p>
+
                 <div class="mt-8 text-right">
-                    <button type="submit" class="btn btn-primary disabled:bg-slate-400">Submit</button>
+                    <button type="submit" id="submission-button" class="btn btn-primary">Submit</button>
                 </div>
             </form>
         </div>

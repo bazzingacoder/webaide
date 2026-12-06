@@ -14,6 +14,7 @@
         <nav id="admin-nav" aria-label="Admin" hidden>
             <a href="#resources">Resources</a>
             <a href="#categories">Categories</a>
+            <a href="#submissions">Submissions <span id="submission-count"></span></a>
             <a href="#review">Review and publish <span id="change-count"></span></a>
         </nav>
         <div class="account">
@@ -125,6 +126,14 @@
             </div>
         </section>
 
+        <section id="view-submissions" hidden>
+            <h1 tabindex="-1">Submissions</h1>
+            <p>Resources people suggested on the website. Approving one adds it to your draft. Rejecting one takes effect straight away.</p>
+            <button type="button" class="secondary" id="refresh-submissions">Refresh list</button>
+            <p id="submission-summary"></p>
+            <ul id="submission-list" class="cards"></ul>
+        </section>
+
         <section id="view-review" hidden>
             <h1 tabindex="-1">Review and publish</h1>
             <p id="save-note" hidden>This is a preview site. You can try everything, but nothing is ever saved.</p>
@@ -138,7 +147,7 @@
                 <button type="button" id="publish">Publish changes</button>
                 <button type="button" class="secondary" id="discard">Discard all changes</button>
             </div>
-            <ul id="change-list"></ul>
+            <ul id="change-list" class="cards"></ul>
         </section>
     </main>
 
