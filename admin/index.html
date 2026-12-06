@@ -11,7 +11,15 @@
 <body>
     <header>
         <p class="brand">Webaide admin</p>
-        <a href="/">View website</a>
+        <nav id="admin-nav" aria-label="Admin" hidden>
+            <a href="#resources">Resources</a>
+            <a href="#categories">Categories</a>
+            <a href="#review">Review and publish <span id="change-count"></span></a>
+        </nav>
+        <div class="account">
+            <a href="/">View website</a>
+            <button type="button" class="secondary" id="logout" hidden>Log out</button>
+        </div>
     </header>
 
     <main>
@@ -56,20 +64,134 @@
             </form>
         </section>
 
-        <section id="view-home" hidden>
-            <h1 tabindex="-1">Dashboard</h1>
-            <p>Logged in as <strong id="user-email"></strong>.</p>
-            <div id="summary" hidden>
-                <h2>Resources by category</h2>
-                <p id="totals"></p>
+        <section id="view-failed" hidden>
+            <h1 tabindex="-1">Resources not loaded</h1>
+            <button type="button" id="retry">Try again</button>
+        </section>
+
+        <section id="view-resources" hidden>
+            <h1 tabindex="-1">Resources</h1>
+            <button type="button" id="add-resource">Add resource</button>
+            <search class="filters">
+                <div>
+                    <label for="resource-search">Search resources</label>
+                    <input id="resource-search" type="search" autocomplete="off">
+                </div>
+                <div>
+                    <label for="resource-filter">Show category</label>
+                    <select id="resource-filter"></select>
+                </div>
+            </search>
+            <p id="resource-count"></p>
+            <form id="move-form" class="bulk">
+                <div>
+                    <label for="move-target">Move selected resources to</label>
+                    <select id="move-target"></select>
+                </div>
+                <button type="submit" class="secondary">Move <span id="selected-count">0 selected</span></button>
+            </form>
+            <div class="table-wrap" role="region" aria-label="Resources table" tabindex="0">
                 <table>
-                    <thead><tr><th scope="col">Category</th><th scope="col">Resources</th></tr></thead>
+                    <thead>
+                        <tr>
+                            <th scope="col"><input type="checkbox" id="select-all" aria-label="Select all shown"></th>
+                            <th scope="col">Title</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Unpublished change</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resource-rows"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="view-categories" hidden>
+            <h1 tabindex="-1">Categories</h1>
+            <p>The website shows categories in this order. A category with no resources is hidden on the website.</p>
+            <button type="button" id="add-category">Add category</button>
+            <div class="table-wrap" role="region" aria-label="Categories table" tabindex="0">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Resources</th>
+                            <th scope="col">Unpublished change</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
                     <tbody id="category-rows"></tbody>
                 </table>
-                <p id="save-note"></p>
             </div>
-            <button type="button" id="logout">Log out</button>
+        </section>
+
+        <section id="view-review" hidden>
+            <h1 tabindex="-1">Review and publish</h1>
+            <p id="save-note" hidden>This is a preview site. You can try everything, but nothing is ever saved.</p>
+            <p id="review-summary"></p>
+            <div id="publish-actions">
+                <button type="button" id="publish">Publish changes</button>
+                <button type="button" class="secondary" id="discard">Discard all changes</button>
+            </div>
+            <ul id="change-list"></ul>
         </section>
     </main>
+
+    <dialog id="resource-dialog" aria-labelledby="resource-dialog-title">
+        <form id="resource-form" novalidate>
+            <h2 id="resource-dialog-title"></h2>
+            <p>All fields are required except the description.</p>
+            <label for="field-title">Title</label>
+            <input id="field-title" data-field="Resource Text" autocomplete="off" required aria-describedby="field-title-error">
+            <p class="field-error" id="field-title-error"></p>
+            <label for="field-url">Web address</label>
+            <input id="field-url" data-field="URL" type="url" autocomplete="off" required aria-describedby="field-url-error">
+            <p class="field-error" id="field-url-error"></p>
+            <label for="field-category">Category</label>
+            <select id="field-category" data-field="categoryId" required aria-describedby="field-category-error"></select>
+            <p class="field-error" id="field-category-error"></p>
+            <label for="field-description">Description (optional)</label>
+            <textarea id="field-description" data-field="Description" rows="4" aria-describedby="field-description-hint field-description-error"></textarea>
+            <p class="hint" id="field-description-hint">One short sentence about what it offers works best.</p>
+            <p class="field-error" id="field-description-error"></p>
+            <button type="submit">Save to draft</button>
+            <button type="button" class="secondary" data-close>Cancel</button>
+        </form>
+    </dialog>
+
+    <dialog id="category-dialog" aria-labelledby="category-dialog-title">
+        <form id="category-form" novalidate>
+            <h2 id="category-dialog-title"></h2>
+            <label for="field-name">Name</label>
+            <input id="field-name" data-field="name" autocomplete="off" required aria-describedby="field-name-error">
+            <p class="field-error" id="field-name-error"></p>
+            <label for="field-icon">Icon</label>
+            <select id="field-icon" data-field="icon" aria-describedby="field-icon-error"></select>
+            <p class="field-error" id="field-icon-error"></p>
+            <label for="field-color">Card glow color</label>
+            <input id="field-color" data-field="color" type="color" aria-describedby="field-color-error">
+            <p class="field-error" id="field-color-error"></p>
+            <button type="submit">Save to draft</button>
+            <button type="button" class="secondary" data-close>Cancel</button>
+        </form>
+    </dialog>
+
+    <dialog id="merge-dialog" aria-labelledby="merge-dialog-title" aria-describedby="merge-text">
+        <form id="merge-form">
+            <h2 id="merge-dialog-title"></h2>
+            <p id="merge-text"></p>
+            <label for="merge-target">Move its resources to</label>
+            <select id="merge-target"></select>
+            <button type="submit">Merge</button>
+            <button type="button" class="secondary" data-close>Cancel</button>
+        </form>
+    </dialog>
+
+    <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-text"></p>
+        <button type="button" id="confirm-yes"></button>
+        <button type="button" class="secondary" data-close>Cancel</button>
+    </dialog>
 </body>
 </html>
