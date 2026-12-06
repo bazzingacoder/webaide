@@ -1,6 +1,9 @@
 {
   "name": "webaide",
   "version": "1.0.0",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
   "dependencies": {
     "@octokit/rest": "^20.0.1"
   }

@@ -30,6 +30,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // STATE VARIABLES
     //================================================================
     let allResourceData = [];
+    let allCategories = [];
     let elementToFocusOnClose = null;
     let favoriteResources = new Set();
     const activeFilters = {
@@ -40,6 +41,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     let lastScrollY = window.scrollY;
     let activeViewMode = localStorage.getItem('webaide_view_mode') || 'grid';
  
+    //================================================================
+    // SAFE OUTPUT HELPERS
+    //================================================================
+    // Resource text comes from public submissions, so escape it before using it in HTML.
+    function escapeHTML(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[char]));
+    }
+
+    // Only allow web links, so a "javascript:" address can never be opened.
+    function safeURL(value) {
+        try {
+            return ['http:', 'https:'].includes(new URL(value).protocol) ? value : '#';
+        } catch {
+            return '#';
+        }
+    }
+
     //================================================================
     // TOAST NOTIFICATIONS
     //================================================================
@@ -57,7 +77,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             iconSVG = `<svg class="w-5 h-5 text-red-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
         }
 
-        toast.innerHTML = `${iconSVG}<span>${message}</span>`;
+        toast.innerHTML = `${iconSVG}<span>${escapeHTML(message)}</span>`;
         toastContainer.appendChild(toast);
 
         // Screen reader announcer notification
@@ -112,26 +132,45 @@ document.addEventListener('DOMContentLoaded', async () => {
     //================================================================
     // FAVORITES MANAGEMENT
     //================================================================
+    // Favorites are stored by resource ID. The older list, stored by URL, is
+    // read once to carry favorites over and is left untouched.
     function loadFavorites() {
-        const storedFavorites = localStorage.getItem('webaide_favorites');
-        if (storedFavorites) {
-            favoriteResources = new Set(JSON.parse(storedFavorites));
+        const readList = key => {
+            try {
+                const list = JSON.parse(localStorage.getItem(key));
+                return Array.isArray(list) ? list : null;
+            } catch {
+                return null;
+            }
+        };
+
+        const storedIds = readList('webaide_favorites_v2');
+        if (storedIds) {
+            const knownIds = new Set(allResourceData.map(item => item.id));
+            favoriteResources = new Set(storedIds.filter(id => knownIds.has(id)));
+            return;
+        }
+
+        const oldURLs = new Set(readList('webaide_favorites') || []);
+        if (oldURLs.size > 0) {
+            favoriteResources = new Set(allResourceData.filter(item => oldURLs.has(item.URL)).map(item => item.id));
+            saveFavorites();
         }
     }
 
     function saveFavorites() {
-        localStorage.setItem('webaide_favorites', JSON.stringify([...favoriteResources]));
+        localStorage.setItem('webaide_favorites_v2', JSON.stringify([...favoriteResources]));
     }
     
-    function toggleFavorite(resourceURL, button) {
+    function toggleFavorite(resourceId, button) {
         const resourceTitle = button.dataset.title;
-        if (favoriteResources.has(resourceURL)) {
-            favoriteResources.delete(resourceURL);
+        if (favoriteResources.has(resourceId)) {
+            favoriteResources.delete(resourceId);
             button.classList.remove('active');
             button.setAttribute('aria-label', `Add ${resourceTitle} to favorites`);
             showToast(`${resourceTitle} removed from favorites.`, 'success');
         } else {
-            favoriteResources.add(resourceURL);
+            favoriteResources.add(resourceId);
             button.classList.add('active');
             button.setAttribute('aria-label', `Remove ${resourceTitle} from favorites`);
             showToast(`${resourceTitle} added to favorites!`, 'success');
@@ -173,9 +212,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     //================================================================
     async function fetchResources() {
         try {
-            const response = await fetch('resources.json');
-            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-            allResourceData = await response.json();
+            const [categories, resources] = await Promise.all(['categories.json', 'resources.json'].map(async file => {
+                const response = await fetch(file);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return response.json();
+            }));
+            const categoryNames = new Map(categories.map(category => [category.id, category.name]));
+            allCategories = categories;
+            allResourceData = resources.map(item => ({ ...item, Category: categoryNames.get(item.categoryId) || '' }));
             skeletonLoader.classList.add('hidden');
         } catch (error) {
             console.error("Could not fetch resources:", error);
@@ -201,6 +245,34 @@ document.addEventListener('DOMContentLoaded', async () => {
         history.pushState({ path: newUrl }, '', newUrl);
     }
 
+    // Links now use category IDs. Older links used names, and some names contain
+    // commas, so match the longest run of comma-separated parts first.
+    function parseCategoriesParam(value) {
+        const lookup = new Map();
+        allCategories.forEach(category => {
+            (category.aliases || []).forEach(alias => lookup.set(alias, category.id));
+        });
+        allCategories.forEach(category => lookup.set(category.name, category.id));
+        allCategories.forEach(category => lookup.set(category.id, category.id));
+
+        const parts = value.split(',');
+        const ids = [];
+        let start = 0;
+        while (start < parts.length) {
+            let end = parts.length;
+            while (end > start && !lookup.has(parts.slice(start, end).join(','))) end--;
+            if (end > start) ids.push(lookup.get(parts.slice(start, end).join(',')));
+            start = Math.max(end, start + 1);
+        }
+        return ids;
+    }
+
+    // Categories that have at least one resource, in display order.
+    function getUsedCategories() {
+        const usedIds = new Set(allResourceData.map(item => item.categoryId));
+        return allCategories.filter(category => usedIds.has(category.id));
+    }
+
     function applyStateFromURL() {
         const params = new URLSearchParams(window.location.search);
         const searchTerm = params.get('search');
@@ -216,8 +288,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         if (categoriesParam) {
-            const categories = categoriesParam.split(',');
-            categories.forEach(cat => activeFilters.categories.add(cat));
+            parseCategoriesParam(categoriesParam).forEach(id => activeFilters.categories.add(id));
         }
         updateActiveFilterButtons();
     }
@@ -226,11 +297,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     // MODAL HANDLING
     //================================================================
     function setupModal() {
-        const allCategories = [...new Set(allResourceData.map(item => item.Category))];
         allCategories.forEach(category => {
             const option = document.createElement('option');
-            option.value = category;
-            option.textContent = category;
+            option.value = category.id;
+            option.textContent = category.name;
             resourceCategorySelect.appendChild(option);
         });
 
@@ -277,6 +347,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                     showToast('Resource submitted successfully! A Pull Request will be created.', 'success');
                     form.reset();
                     hideModal();
+                } else if (response.status === 400) {
+                    const { message } = await response.json();
+                    showToast(message, 'error');
                 } else {
                     throw new Error('Function submission failed.');
                 }
@@ -332,27 +405,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     //================================================================
     // DYNAMIC CONTENT RENDERING
     //================================================================
-    const categoryIconMap = {
-        "Accessibility Standards": `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 17.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A11.953 11.953 0 0 1 12 16.5c-2.998 0-5.74-1.1-7.843-2.918m15.686-5.418A8.959 8.959 0 0 0 21 12c0 .778-.099 1.533-.284 2.253m0 0a8.997 8.997 0 0 1-7.843 4.582M12 16.5a8.997 8.997 0 0 0-7.843-4.582m7.843 0a11.953 11.953 0 0 0 7.843-2.918m-15.686 0A11.953 11.953 0 0 0 12 10.5c2.998 0 5.74 1.1 7.843 2.918"/></svg>`,
-        "Useful tools, resources and references": `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25M19.5 5.25l-7.5 7.5-7.5-7.5m15 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 5.25m16.5 0V3.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v1.5"/></svg>`,
-        "Guides & Cheat Sheets": `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>`,
-        "Checklists": `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.4-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.4-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.4 1.593-3.068a3.745 3.745 0 01 1.043-3.296 3.746 3.746 0 01 3.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.4.63 3.068 1.593a3.746 3.746 0 01 3.296 1.043 3.746 3.746 0 01 1.043 3.296A3.745 3.745 0 0121 12z"/></svg>`,
-        "Auditing and Testing tools": `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 0L21 9M19.5 6l-3 9.75M9 9a3 3 0 11-6 0 3 3 0 016 0zm3 9a3 3 0 11-6 0 3 3 0 016 0zm9 0a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`,
-        "License/Certificates": `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>`,
-        "Other": `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.007 5.25H3.75v.008h.008V12zm-.007 5.25h.007v.008H3.75v-.008z"/></svg>`,
-        "Other must read resources from web accessibility initiative": `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>`,
-        "blogs / people / other resources to follow": `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>`
+    const categoryIcons = {
+        "globe": `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 17.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A11.953 11.953 0 0 1 12 16.5c-2.998 0-5.74-1.1-7.843-2.918m15.686-5.418A8.959 8.959 0 0 0 21 12c0 .778-.099 1.533-.284 2.253m0 0a8.997 8.997 0 0 1-7.843 4.582M12 16.5a8.997 8.997 0 0 0-7.843-4.582m7.843 0a11.953 11.953 0 0 0 7.843-2.918m-15.686 0A11.953 11.953 0 0 0 12 10.5c2.998 0 5.74 1.1 7.843 2.918"/></svg>`,
+        "monitor": `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25M19.5 5.25l-7.5 7.5-7.5-7.5m15 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 5.25m16.5 0V3.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v1.5"/></svg>`,
+        "book": `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>`,
+        "check-badge": `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.4-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.4-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.4 1.593-3.068a3.745 3.745 0 01 1.043-3.296 3.746 3.746 0 01 3.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.4.63 3.068 1.593a3.746 3.746 0 01 3.296 1.043 3.746 3.746 0 01 1.043 3.296A3.745 3.745 0 0121 12z"/></svg>`,
+        "nodes": `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 0L21 9M19.5 6l-3 9.75M9 9a3 3 0 11-6 0 3 3 0 016 0zm3 9a3 3 0 11-6 0 3 3 0 016 0zm9 0a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`,
+        "certificate": `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>`,
+        "list": `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.007 5.25H3.75v.008h.008V12zm-.007 5.25h.007v.008H3.75v-.008z"/></svg>`,
+        "people": `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>`
     };
 
     function createSections() {
-        const allCategories = [...new Set(allResourceData.map(item => item.Category))];
-        
-        allCategories.forEach(category => {
+        getUsedCategories().forEach(category => {
             const section = document.createElement('section');
+            section.dataset.categoryId = category.id;
             const title = document.createElement('h2');
             
-            const iconSVG = categoryIconMap[category] || '';
-            title.innerHTML = `${iconSVG}<span>${category}</span>`;
+            const iconSVG = categoryIcons[category.icon] || '';
+            title.innerHTML = `${iconSVG}<span>${escapeHTML(category.name)}</span>`;
 
             const grid = document.createElement('div');
             grid.className = activeViewMode === 'list' ? 'grid resources-list-layout' : 'grid grid-cols-responsive';
@@ -372,49 +443,41 @@ document.addEventListener('DOMContentLoaded', async () => {
             noResultsMessage.classList.add('hidden');
         }
 
-        const categoryGlowColors = {
-            "Accessibility Standards": "rgba(99, 102, 241, 0.2)",
-            "Useful tools, resources and references": "rgba(16, 185, 129, 0.2)",
-            "Guides & Cheat Sheets": "rgba(245, 158, 11, 0.2)",
-            "Checklists": "rgba(59, 130, 246, 0.2)",
-            "Auditing and Testing tools": "rgba(6, 182, 212, 0.2)",
-            "License/Certificates": "rgba(139, 92, 246, 0.2)",
-            "Other": "rgba(236, 72, 153, 0.2)",
-            "Other must read resources from web accessibility initiative": "rgba(167, 139, 250, 0.2)",
-            "blogs / people / other resources to follow": "rgba(249, 115, 22, 0.2)"
-        };
+        const categoryColors = new Map(allCategories.map(category => [category.id, category.color]));
 
         dataToRender.forEach((item) => {
-            const parentSection = Array.from(document.querySelectorAll('#resources section')).find(s => s.querySelector('h2 > span').textContent === item.Category);
+            const parentSection = Array.from(document.querySelectorAll('#resources section')).find(s => s.dataset.categoryId === item.categoryId);
             if (parentSection) {
                 const grid = parentSection.querySelector('.grid');
                 const card = document.createElement('div');
                 card.className = 'resource-card';
+                card.dataset.resourceId = item.id;
                 card.setAttribute('data-category', item.Category);
-                card.style.setProperty('--glow-color', categoryGlowColors[item.Category] || 'rgba(99, 102, 241, 0.15)');
+                card.style.setProperty('--glow-color', `${categoryColors.get(item.categoryId) || '#6366f1'}33`);
                 
-                const isFavorite = favoriteResources.has(item.URL);
-                const favoriteLabel = isFavorite ? `Remove ${item['Resource Text']} from favorites` : `Add ${item['Resource Text']} to favorites`;
-                const menuId = `menu-for-item-${item.URL.replace(/[^a-zA-Z0-9]/g, "")}`;
-                let descriptionHTML = item.Description ? `<p>${item.Description}</p>` : '';
+                const title = escapeHTML(item['Resource Text']);
+                const isFavorite = favoriteResources.has(item.id);
+                const favoriteLabel = isFavorite ? `Remove ${title} from favorites` : `Add ${title} to favorites`;
+                const menuId = `menu-for-item-${escapeHTML(item.id)}`;
+                let descriptionHTML = item.Description ? `<p>${escapeHTML(item.Description)}</p>` : '';
                 
                 card.innerHTML = `
                     <div class="card-content">
                         <div class="card-text-group">
-                            <h3><a href="${item.URL}" target="_blank" rel="noopener noreferrer">${item['Resource Text']}</a></h3>
+                            <h3><a href="${escapeHTML(safeURL(item.URL))}" target="_blank" rel="noopener noreferrer">${title}</a></h3>
                             ${descriptionHTML}
                         </div>
                     </div>
                     <div class="card-actions">
-                        <button class="favorite-btn ${isFavorite ? 'active' : ''}" data-url="${item.URL}" data-title="${item['Resource Text']}" aria-label="${favoriteLabel}">
+                        <button class="favorite-btn ${isFavorite ? 'active' : ''}" data-id="${escapeHTML(item.id)}" data-title="${title}" aria-label="${favoriteLabel}">
                             <svg class="w-5 h-5 star-outline" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.783-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
                             <svg class="w-5 h-5 star-fill" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
                         </button>
                         <div class="relative">
-                            <button class="card-menu-btn text-slate-500 dark:text-slate-400" aria-haspopup="true" aria-expanded="false" aria-controls="${menuId}" aria-label="Options for ${item['Resource Text']}">
+                            <button class="card-menu-btn text-slate-500 dark:text-slate-400" aria-haspopup="true" aria-expanded="false" aria-controls="${menuId}" aria-label="Options for ${title}">
                                 <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v.01M12 12v.01M12 19v.01"></path></svg>
                             </button>
-                            <div id="${menuId}" class="card-menu hidden" role="menu" aria-label="Share options for ${item['Resource Text']}">
+                            <div id="${menuId}" class="card-menu hidden" role="menu" aria-label="Share options for ${title}">
                                 <button class="card-menu-item" role="menuitem" data-action="share-twitter"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>Share on X</button>
                                 <button class="card-menu-item" role="menuitem" data-action="share-facebook"><svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"></path></svg>Share on Facebook</button>
                                 <button class="card-menu-item" role="menuitem" data-action="share-linkedin"><svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.98v16h4.98v-8.369c0-2.029 1.56-2.029 1.56 0v8.369h4.98v-10.36c0-4.008-2.903-3.674-4.98-1.745z"></path></svg>Share on LinkedIn</button>
@@ -428,6 +491,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         });
 
+        // Hide the heading of any category with no matching resources
+        resourcesContainer.querySelectorAll('section').forEach(section => {
+            section.hidden = !section.querySelector('.resource-card');
+        });
+
         // Staggered fade in load effect
         requestAnimationFrame(() => {
             const renderedCards = resourcesContainer.querySelectorAll('.resource-card');
@@ -439,8 +507,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     
     function createFilterButtons() {
-        const allCategories = [...new Set(allResourceData.map(item => item.Category))];
-        const categoryCounts = allResourceData.reduce((acc, item) => { acc[item.Category] = (acc[item.Category] || 0) + 1; return acc; }, {});
+        const categoryCounts = allResourceData.reduce((acc, item) => { acc[item.categoryId] = (acc[item.categoryId] || 0) + 1; return acc; }, {});
         
         const favoritesBtn = document.createElement('button');
         favoritesBtn.className = 'filter-btn hidden';
@@ -456,12 +523,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         allBtn.setAttribute('aria-pressed', 'true');
         filterContainer.appendChild(allBtn);
 
-        allCategories.forEach(category => {
+        getUsedCategories().forEach(category => {
             const btn = document.createElement('button');
             btn.className = 'filter-btn';
             btn.setAttribute('aria-pressed', 'false');
-            btn.textContent = `${category} (${categoryCounts[category] || 0})`;
-            btn.dataset.category = category;
+            btn.textContent = `${category.name} (${categoryCounts[category.id] || 0})`;
+            btn.dataset.category = category.id;
             filterContainer.appendChild(btn);
         });
         updateFavoritesButton();
@@ -494,12 +561,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Filter by favorites
         if (activeFilters.showFavorites) {
-            filteredData = filteredData.filter(item => favoriteResources.has(item.URL));
+            filteredData = filteredData.filter(item => favoriteResources.has(item.id));
         }
 
         // Filter by categories
         if (activeFilters.categories.size > 0) {
-            filteredData = filteredData.filter(item => activeFilters.categories.has(item.Category));
+            filteredData = filteredData.filter(item => activeFilters.categories.has(item.categoryId));
         }
 
         // Filter by search term
@@ -759,7 +826,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     function handleResourceCardClick(e) {
         const favoriteButton = e.target.closest('.favorite-btn');
         if (favoriteButton) {
-            toggleFavorite(favoriteButton.dataset.url, favoriteButton);
+            toggleFavorite(favoriteButton.dataset.id, favoriteButton);
             return;
         }
         
@@ -834,8 +901,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const button = card.querySelector('.card-menu-btn');
         const menu = menuItem.closest('.card-menu');
 
-        const titleElement = card.querySelector('h3 a');
-        const data = allResourceData.find(d => d['Resource Text'] === titleElement.textContent);
+        const data = allResourceData.find(d => d.id === card.dataset.resourceId);
         if (!data) return;
 
         const action = menuItem.dataset.action;
@@ -886,9 +952,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     async function init() {
         initializeTheme();
         initializeViewMode();
-        loadFavorites();
         await fetchResources();
         if (allResourceData.length > 0) {
+            loadFavorites();
             createSections();
             createFilterButtons();
             applyStateFromURL();
