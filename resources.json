@@ -940,5 +940,11 @@
         "Resource Text": "WCAG Color Contrast Checker",
         "URL": "https://toolsdock.online/en/tools/color-contrast-checker",
         "Description": "A free browser-based checker for solid text and background colors. Enter two hex colors to see the contrast ratio, a text preview, and WCAG 2.2 AA and AAA results for normal and large text. Try #777777 on white (4.48:1, below AA for normal text), then #767676 (4.54:1, passes). Suggested by the ToolsDock team, which maintains the tool."
+    },
+    {
+        "Category": "Useful tools, resources and references",
+        "Resource Text": "Whisper Web Subtitle Editor",
+        "URL": "https://whisperwebfree.com/subtitle-editor",
+        "Description": "A free browser editor for people who already have SRT or WebVTT captions and need to check them before posting a video. For a narrow video player, import an existing caption file, shorten a long cue or add a meaningful line break, and preview it against the local video. Export WebVTT and recheck it in the final player, where wrapping can differ. The selected files stay in the browser. We maintain Whisper Web and used AI assistance to draft this note. Please use any description and link treatment that fits your resource list."
     }
 ]
