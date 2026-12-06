@@ -976,5 +976,11 @@
         "Resource Text": "Screen-reader test checklist for a social media dashboard",
         "URL": "https://smmchilly.com/blog/social-media-marketing-panel-screen-reader-dashboard-test",
         "Description": "A free, task-based guide to checking keyboard focus, control labels, and screen-reader announcements in dashboards. Includes an example for documenting an issue and retesting the fix. Suggested on behalf of the publisher, SmmChilly."
+    },
+    {
+        "Category": "Guides & Cheat Sheets",
+        "Resource Text": "The Accessibility Pass: How to Edit AI-Assisted Writing for More Readers",
+        "URL": "https://aiundetectable.com/posts/the-accessibility-pass-edit-ai-writing-for-more-readers",
+        "Description": "A free guide from the AI Undetectable team for checking AI-assisted web copy before publication. It covers descriptive links, error messages that explain how to recover, reading order, and manual keyboard and screen-reader checks on the finished page."
     }
 ]
