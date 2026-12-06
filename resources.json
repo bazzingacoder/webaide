@@ -970,5 +970,11 @@
         "Resource Text": "Whisper Web Subtitle Editor",
         "URL": "https://whisperwebfree.com/subtitle-editor",
         "Description": "A free browser editor for people who already have SRT or WebVTT captions and need to check them before posting a video. For a narrow video player, import an existing caption file, shorten a long cue or add a meaningful line break, and preview it against the local video. Export WebVTT and recheck it in the final player, where wrapping can differ. The selected files stay in the browser. We maintain Whisper Web and used AI assistance to draft this note. Please use any description and link treatment that fits your resource list."
+    },
+    {
+        "Category": "Guides & Cheat Sheets",
+        "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
+        "URL": "https://uiskills.design/skills/better-accessibility",
+        "Description": "A free walkthrough for front-end developers testing a settings form or modal. It shows how to follow keyboard focus, verify form labels and announcements with a real screen reader, and check that a fix works on the same task. It cites WCAG 2.2 and the W3C modal dialog pattern, and credits Jakub Krehel for the underlying Better Accessibility skill. Suggested by the UI Skills team, which publishes the walkthrough."
     }
 ]
