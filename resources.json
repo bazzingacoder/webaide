@@ -946,5 +946,11 @@
         "Resource Text": "ColorPairLab: Contrast Ratio Rounding",
         "URL": "https://colorpairlab.online/guides/contrast-rounding/",
         "Description": "A free guide for designers and developers. It compares #777777 and #767676 on white, shows how WCAG contrast is calculated, and explains why the full ratio must be checked before rounding for display. Suggested on behalf of Ma Qing by an authorized assistant."
+    },
+    {
+        "Category": "Useful tools, resources and references",
+        "Resource Text": "DescribePicture",
+        "URL": "https://describepicture.org/",
+        "Description": "Submitted on behalf of the tool team. DescribePicture drafts natural-language image descriptions, captions, and alt text from images. Drafts should be reviewed by a person for page context, image purpose, and accuracy; this is not a WCAG compliance checker."
     }
 ]
