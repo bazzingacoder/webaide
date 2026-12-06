@@ -79,6 +79,7 @@ function route({ focus = true } = {}) {
         else link.removeAttribute("aria-current");
     });
     setError("");
+    showPublished(false);
     show(name, { focus });
 }
 window.addEventListener("hashchange", () => { setStatus(""); route(); });
@@ -87,6 +88,7 @@ window.addEventListener("hashchange", () => { setStatus(""); route(); });
 function update(next, message, focusKeys = []) {
     draft = next;
     setError("");
+    showPublished(false);
     render();
     const target = focusKeys.map(key => document.querySelector(`[data-key="${CSS.escape(key)}"]:not(:disabled)`)).find(Boolean);
     (target || document.querySelector("main > section:not([hidden]) h1")).focus();
@@ -275,7 +277,7 @@ function editResource(existing) {
                 return [{ field: "URL", message: `“${twin["Resource Text"]}” already uses this address. To keep both, save again.` }];
             }
             $("resource-dialog").close();
-            update(next, `${existing ? "Updated" : "Added"} ${item["Resource Text"]} in your draft.`, [`edit-${id}`]);
+            update(next, `${existing ? "Updated" : "Added"} ${item["Resource Text"]} in your draft. Not live until you publish.`, [`edit-${id}`]);
         },
     });
 }
@@ -296,7 +298,7 @@ function editCategory(existing) {
             }
             if (errors.length) return errors;
             $("category-dialog").close();
-            update(next, `${existing ? "Updated" : "Added"} ${item.name} in your draft.`, [`edit-${id}`]);
+            update(next, `${existing ? "Updated" : "Added"} ${item.name} in your draft. Not live until you publish.`, [`edit-${id}`]);
         },
     });
 }
@@ -309,7 +311,7 @@ function openMerge(category) {
         event.preventDefault();
         const target = $("merge-target").value;
         $("merge-dialog").close();
-        update(mergeCategory(draft, category.id, target), `Merged ${category.name} into ${categoryName(target)} in your draft.`, [`edit-${target}`]);
+        update(mergeCategory(draft, category.id, target), `Merged ${category.name} into ${categoryName(target)} in your draft. Not live until you publish.`, [`edit-${target}`]);
     };
     $("merge-dialog").showModal();
 }
@@ -323,13 +325,13 @@ function deleteResource(item) {
     const neighbour = shown[index + 1] ?? shown[index - 1];
     update(
         { ...draft, resources: draft.resources.filter(other => other.id !== item.id) },
-        `Deleted ${item["Resource Text"]} from your draft. You can undo this under Review and publish.`,
+        `Deleted ${item["Resource Text"]} from your draft. Not live until you publish. You can undo this under Review and publish.`,
         neighbour ? [`delete-${neighbour.id}`] : []
     );
 }
 
 function removeCategory(category) {
-    update(deleteCategory(draft, category.id), `Deleted ${category.name} from your draft.`);
+    update(deleteCategory(draft, category.id), `Deleted ${category.name} from your draft. Not live until you publish.`);
 }
 
 function reorder(category, offset) {
@@ -347,6 +349,12 @@ function undo(change, index, title) {
         return;
     }
     update(result.data, `Undone: ${title}.`, [`undo-${index}`, `undo-${index - 1}`]);
+}
+
+// The success message stays until the next edit or a move to another screen.
+function showPublished(visible) {
+    $("published").hidden = !visible;
+    $("review-summary").hidden = visible;
 }
 
 async function publish() {
@@ -370,8 +378,11 @@ async function publish() {
         const count = changes.length;
         useData(result);
         render();
-        show("review");
-        setStatus(`Published ${plural(count, "change")}. The website will update in a minute or two.`);
+        // Focus the message itself, so it is seen and read out straight away.
+        setStatus("");
+        $("published-text").textContent = `Success. ${plural(count, "change was", "changes were")} saved. The website will update in a minute or two.`;
+        showPublished(true);
+        $("published-title").focus();
     } catch (error) {
         setStatus("");
         if (error.status === 401) setError("Your login has expired. Your changes are still here. Open this page in a new tab, log in there, then come back and publish again.");
@@ -441,5 +452,5 @@ $("move-form").addEventListener("submit", event => {
     const ids = [...selected];
     selected.clear();
     $("move-target").value = "";
-    update(moveResources(draft, ids, target), `Moved ${plural(ids.length, "resource")} to ${categoryName(target)} in your draft.`);
+    update(moveResources(draft, ids, target), `Moved ${plural(ids.length, "resource")} to ${categoryName(target)} in your draft. Not live until you publish.`);
 });

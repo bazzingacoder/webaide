@@ -8,6 +8,7 @@
     --accent: light-dark(#4338ca, #a5b4fc);
     --on-accent: light-dark(#ffffff, #14141f);
     --error: light-dark(#b01818, #ffb0b0);
+    --success: light-dark(#166534, #86efac);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -62,3 +63,6 @@ dialog button { margin-right: 0.5rem; }
 [aria-invalid="true"] { border: 2px solid var(--error); }
 .field-error { margin: 0.25rem 0 0; font-weight: 600; color: var(--error); }
 .field-error:empty { display: none; }
+.success { margin-bottom: 1rem; padding: 1rem; background: var(--panel); border: 3px solid var(--success); border-radius: 0.375rem; }
+.success h2 { margin: 0; color: var(--success); }
+.success p { margin: 0.5rem 0 0; }
