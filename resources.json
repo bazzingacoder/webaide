@@ -952,5 +952,11 @@
         "Resource Text": "DescribePicture",
         "URL": "https://describepicture.org/",
         "Description": "Submitted on behalf of the tool team. DescribePicture drafts natural-language image descriptions, captions, and alt text from images. Drafts should be reviewed by a person for page context, image purpose, and accuracy; this is not a WCAG compliance checker."
+    },
+    {
+        "Category": "Useful tools, resources and references",
+        "Resource Text": "PanaCalc Relative Luminance Contrast Calculator",
+        "URL": "https://panacalc.com/wcag-luminance-contrast-calculator/",
+        "Description": "A worked WCAG 2.2 non-text contrast example, not a substitute for your listed color pickers: against relative luminance 0.10, the pair with 0.40 gives exactly 3:1, but 0.3999 gives 2.999333333:1. Do not round it up. Inputs are linear luminances, not RGB codes; this does not audit a component or a page. Submitted by publisher PanaCalc with AI drafting assistance."
     }
 ]
