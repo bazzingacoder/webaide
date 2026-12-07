@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy - Webaide</title>
+    <meta name="description" content="What Webaide stores, where it goes and how to have it deleted.">
+    <link rel="canonical" href="https://webaide.in/privacy/">
+    <meta property="og:title" content="Privacy - Webaide">
+    <meta property="og:description" content="What Webaide stores, where it goes and how to have it deleted.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://webaide.in/privacy/">
+    <meta property="og:image" content="https://webaide.in/images/social-card.png">
+    <meta property="og:image:alt" content="Webaide logo with the words: Web accessibility resources, all in one place">
+
+    <link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/images/icon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+    <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/style.css">
+
+    <script>
+      // Load theme from localStorage before page renders to prevent flash of wrong theme.
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
+</head>
+<body>
+    <div class="sr-only" id="announcer" aria-live="polite"></div>
+
+    <a href="#main" class="skip-link">Skip to main content</a>
+
+    <header class="site-header">
+        <div class="container header-row">
+            <a href="/" class="logo" aria-label="Webaide home">
+                <svg class="logo-mark" viewBox="8 8 40 24" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="var(--color-brand-primary)"/>
+                            <stop offset="100%" stop-color="var(--color-brand-accent)"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M12 20 C 12 13.5, 20 8, 28 20 C 36 32, 44 26.5, 44 20 C 44 13.5, 36 8, 28 20 C 20 32, 12 26.5, 12 20 Z" fill="none" stroke="url(#logo-gradient)" stroke-width="4.5" stroke-linecap="round"/>
+                    <circle cx="28" cy="20" r="3" fill="var(--color-brand-accent)"/>
+                </svg>
+                <span class="logo-text">Web<span>aide</span></span>
+            </a>
+            <div class="header-actions">
+                <a href="/" class="btn btn-primary"><span><span class="only-wide">Browse </span>Resources</span></a>
+                <button type="button" id="theme-toggle" class="btn btn-icon">
+                    <svg class="icon" data-theme-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <svg class="icon" data-theme-icon="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="container prose" tabindex="-1">
+        <h1>Privacy</h1>
+        <p>Webaide has no visitor accounts, advertising or tracking scripts.</p>
+
+        <h2>In your browser</h2>
+        <p>Your favorites, theme and layout choices are saved only in your own browser. Clearing your browser's data for this site removes them.</p>
+
+        <h2>When you suggest a resource</h2>
+        <p>The title, category, description and web address are saved on GitHub, where anyone can see them. Your name is sent with the form, but it isn't saved.</p>
+
+        <h2>When you send feedback or report a problem</h2>
+        <p>Your name and message are stored by Netlify, the company that hosts this site. Netlify also records your IP address with the message. The form doesn't ask for your email address.</p>
+        <p>I use these messages only to improve Webaide, and delete them within 12 months.</p>
+
+        <h2>When you visit</h2>
+        <p>Netlify keeps technical logs, which include visitors' IP addresses, to run and protect the site. Its <a href="https://www.netlify.com/privacy/">privacy statement</a> explains how it handles information.</p>
+
+        <h2>When you share or follow a link</h2>
+        <p>If you share a resource or open a listed website, you leave Webaide, and that site's own privacy rules apply.</p>
+
+        <h2>When you email me</h2>
+        <p>I'll have your email address and will use it only to reply.</p>
+
+        <h2>Your choices</h2>
+        <p>To ask what I hold about you, or to have it deleted, email <a href="mailto:shankars.5060@gmail.com">shankars.5060@gmail.com</a>.</p>
+
+        <p class="updated">Last updated: 7 December 2026</p>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>© 2026 Webaide. All Rights Reserved.</p>
+                <nav aria-label="About this site">
+                    <ul class="site-links" role="list">
+                        <li><a href="/about/">About</a></li>
+                        <li><a href="/accessibility/">Accessibility</a></li>
+                        <li><a href="/privacy/" aria-current="page">Privacy</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="/page.js"></script>
+</body>
+</html>

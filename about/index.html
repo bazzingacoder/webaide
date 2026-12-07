@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Webaide</title>
+    <meta name="description" content="What Webaide is, who runs it and how resources are chosen.">
+    <link rel="canonical" href="https://webaide.in/about/">
+    <meta property="og:title" content="About Webaide">
+    <meta property="og:description" content="What Webaide is, who runs it and how resources are chosen.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://webaide.in/about/">
+    <meta property="og:image" content="https://webaide.in/images/social-card.png">
+    <meta property="og:image:alt" content="Webaide logo with the words: Web accessibility resources, all in one place">
+
+    <link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/images/icon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+    <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/style.css">
+
+    <script>
+      // Load theme from localStorage before page renders to prevent flash of wrong theme.
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
+</head>
+<body>
+    <div class="sr-only" id="announcer" aria-live="polite"></div>
+
+    <a href="#main" class="skip-link">Skip to main content</a>
+
+    <header class="site-header">
+        <div class="container header-row">
+            <a href="/" class="logo" aria-label="Webaide home">
+                <svg class="logo-mark" viewBox="8 8 40 24" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="var(--color-brand-primary)"/>
+                            <stop offset="100%" stop-color="var(--color-brand-accent)"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M12 20 C 12 13.5, 20 8, 28 20 C 36 32, 44 26.5, 44 20 C 44 13.5, 36 8, 28 20 C 20 32, 12 26.5, 12 20 Z" fill="none" stroke="url(#logo-gradient)" stroke-width="4.5" stroke-linecap="round"/>
+                    <circle cx="28" cy="20" r="3" fill="var(--color-brand-accent)"/>
+                </svg>
+                <span class="logo-text">Web<span>aide</span></span>
+            </a>
+            <div class="header-actions">
+                <a href="/" class="btn btn-primary"><span><span class="only-wide">Browse </span>Resources</span></a>
+                <button type="button" id="theme-toggle" class="btn btn-icon">
+                    <svg class="icon" data-theme-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <svg class="icon" data-theme-icon="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="container prose" tabindex="-1">
+        <h1>About Webaide</h1>
+        <p>Webaide collects web accessibility resources in one place: standards, guides, checklists, testing tools, and people and blogs to follow. It's for anyone who designs, builds, tests or writes for the web.</p>
+
+        <h2>Who runs it</h2>
+        <p>Webaide is run by Sammeta Sankara Vara Prasad, an accessibility specialist and assistive technology user.</p>
+
+        <h2>How resources are chosen</h2>
+        <p>Anyone can suggest a resource from the <a href="/">home page</a>. I review each suggestion before it's published. New suggestions must be:</p>
+        <ul>
+            <li>about accessibility</li>
+            <li>free to use and in English</li>
+            <li>not promoting a paid product or service</li>
+        </ul>
+
+        <h2>Contact</h2>
+        <p>Email <a href="mailto:shankars.5060@gmail.com">shankars.5060@gmail.com</a>.</p>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>© 2026 Webaide. All Rights Reserved.</p>
+                <nav aria-label="About this site">
+                    <ul class="site-links" role="list">
+                        <li><a href="/about/" aria-current="page">About</a></li>
+                        <li><a href="/accessibility/">Accessibility</a></li>
+                        <li><a href="/privacy/">Privacy</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="/page.js"></script>
+</body>
+</html>

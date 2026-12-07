@@ -1,12 +1,11 @@
 import { postText, postTextForX, shareOnFacebook, shareOnLinkedIn, shareOnX, SITE } from './lib/share.mjs';
+import { setUpTheme } from './lib/theme.mjs';
 
 document.addEventListener('DOMContentLoaded', async () => {
     
     //================================================================
     // ELEMENT SELECTORS
     //================================================================
-    const themeToggleBtn = document.getElementById('theme-toggle');
-    const htmlEl = document.documentElement;
     const skeletonLoader = document.getElementById('skeleton-loader');
     const resourcesContainer = document.getElementById('resources');
     const searchInput = document.getElementById('search-input');
@@ -154,27 +153,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         button.innerHTML = icon;
         saveFavorites();
         showFavoritesState();
-    }
-
-    //================================================================
-    // THEME MANAGEMENT
-    //================================================================
-    function showTheme() {
-        const isDark = htmlEl.classList.contains('dark');
-        themeToggleBtn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
-        themeToggleBtn.querySelectorAll('[data-theme-icon]').forEach(icon => {
-            icon.classList.toggle('hidden', icon.dataset.themeIcon !== (isDark ? 'dark' : 'light'));
-        });
-    }
-
-    function initializeTheme() {
-        showTheme();
-        themeToggleBtn.addEventListener('click', () => {
-            const theme = htmlEl.classList.toggle('dark') ? 'dark' : 'light';
-            localStorage.setItem('theme', theme);
-            showTheme();
-            announcer.textContent = `${theme === 'dark' ? 'Dark' : 'Light'} theme on.`;
-        });
     }
 
     //================================================================
@@ -862,7 +840,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // INITIALIZATION
     //================================================================
     async function init() {
-        initializeTheme();
+        setUpTheme(document.getElementById('theme-toggle'), message => { announcer.textContent = message; });
         initializeViewMode();
         await fetchResources();
         if (allResourceData.length > 0) {
