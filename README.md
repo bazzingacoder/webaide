@@ -124,7 +124,7 @@ The site has no build step. The one generated file is `admin/identity.js`; run `
 
 ### Sharing
 
-`lib/share.mjs` builds the post text and links. X accepts text up to 280 characters. LinkedIn fills in a post only on its desktop site, through an address it does not document, so the text is also copied. Facebook accepts only a link, so the text is copied for the person to paste.
+`lib/share.mjs` builds the post text and links. X accepts text up to 280 characters, but sometimes opens an empty post, so the text is also copied. LinkedIn fills in a post only on its desktop site, through an address it does not document, so the text is also copied. Facebook accepts only a link, so the text is copied for the person to paste.
 
 ## Netlify setup
 
