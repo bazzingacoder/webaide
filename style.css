@@ -370,6 +370,20 @@ h1[tabindex]:focus-visible, h2[tabindex]:focus-visible { outline: 3px solid var(
 .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-8); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
 .share-site { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 
+.site-links { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); }
+.site-links a { display: block; padding-block: var(--space-2); color: inherit; }
+.site-links a[aria-current] { font-weight: 700; color: var(--color-text); }
+.footer-bottom:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+
+/* ---------- About, Accessibility and Privacy pages ---------- */
+.prose { padding-block: var(--space-8); }
+.prose h1 { font-size: var(--text-2xl); font-weight: 800; letter-spacing: -0.02em; }
+.prose h2 { margin-top: var(--space-8); font-size: var(--text-xl); }
+.prose > :is(p, ul) { max-width: 42rem; margin-top: var(--space-3); overflow-wrap: anywhere; }
+.prose ul { margin-bottom: 0; padding-left: 1.5rem; }
+.prose li { margin-top: var(--space-1); }
+.prose .updated { margin-top: var(--space-8); font-size: var(--text-sm); color: var(--color-text-soft); }
+
 #back-to-top {
   position: fixed;
   right: var(--space-4);
@@ -400,7 +414,6 @@ h1[tabindex]:focus-visible, h2[tabindex]:focus-visible { outline: 3px solid var(
 
 #feedback-form, #resource-fields { display: grid; gap: var(--space-4); }
 #feedback-form { margin-top: var(--space-4); }
-.field-pair { display: grid; gap: var(--space-4); }
 #feedback-form label { display: block; font-size: var(--text-sm); font-weight: 600; }
 #feedback-form :is(input:not([type="radio"], [type="checkbox"]), select, textarea) { display: block; width: 100%; min-height: var(--control); margin-top: var(--space-1); padding: var(--space-2) var(--space-3); background: var(--color-bg); border: 1px solid var(--color-border-strong); border-radius: var(--radius); }
 #feedback-form [aria-invalid="true"] { border: 2px solid var(--color-error) !important; }
@@ -434,7 +447,6 @@ h1[tabindex]:focus-visible, h2[tabindex]:focus-visible { outline: 3px solid var(
 /* ---------- Tablets ---------- */
 @media (min-width: 40rem) {
   .container { padding-inline: var(--space-6); }
-  .field-pair { grid-template-columns: 1fr 1fr; }
   .footer-columns { grid-template-columns: repeat(2, 1fr); }
   .list-view .resource-card > p { grid-column: 1; }
 }

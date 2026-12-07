@@ -272,6 +272,13 @@
             </div>
             <div class="footer-bottom">
                 <p>© 2026 Webaide. All Rights Reserved.</p>
+                <nav aria-label="About this site">
+                    <ul class="site-links" role="list">
+                        <li><a href="/about/">About</a></li>
+                        <li><a href="/accessibility/">Accessibility</a></li>
+                        <li><a href="/privacy/">Privacy</a></li>
+                    </ul>
+                </nav>
                 <div class="share-site" role="group" aria-label="Share Webaide">
                     <span aria-hidden="true">Share Webaide</span>
                     <a id="share-twitter" class="btn btn-icon" target="_blank" rel="noopener noreferrer" aria-label="Share Webaide on X"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></a>
@@ -303,15 +310,9 @@
             </p>
             <input type="hidden" id="feedback-context" name="feedback-context" value="">
 
-            <div class="field-pair">
-                <div>
-                    <label for="submitter-name">Name <span class="required" aria-hidden="true">*</span></label>
-                    <input type="text" id="submitter-name" name="name" autocomplete="name" required autofocus>
-                </div>
-                <div>
-                    <label for="submitter-email">Email (optional)</label>
-                    <input type="email" id="submitter-email" name="email" autocomplete="email">
-                </div>
+            <div>
+                <label for="submitter-name">Name <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="submitter-name" name="name" autocomplete="name" required autofocus>
             </div>
 
             <fieldset>

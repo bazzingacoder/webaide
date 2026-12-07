@@ -59,6 +59,7 @@ Webaide is plain HTML, CSS and JavaScript on Netlify. There is no database: the 
 | Path | Purpose |
 | --- | --- |
 | `index.html`, `script.js`, `style.css` | Public website |
+| `about/`, `accessibility/`, `privacy/`, `page.js` | Information pages and their script |
 | `resources.json`, `categories.json` | Content |
 | `admin/` | Admin panel. `identity.js` is generated. |
 | `functions/` | Netlify functions: public form, admin data and admin submissions |
@@ -126,6 +127,12 @@ The site has no build step. The one generated file is `admin/identity.js`; run `
 
 `lib/share.mjs` builds the post text and links. X accepts text up to 280 characters, but sometimes opens an empty post, so the text is also copied. LinkedIn fills in a post only on its desktop site, through an address it does not document, so the text is also copied. Facebook accepts only a link, so the text is copied for the person to paste.
 
+### Information pages
+
+The About, Accessibility and Privacy pages are plain HTML. Update the privacy page whenever the site starts storing something new, and change the date at the bottom when you edit the accessibility or privacy page.
+
+The privacy page promises that feedback is deleted within 12 months. Netlify does not do this by itself, so delete old entries under **Forms** in Netlify.
+
 ## Netlify setup
 
 1. Connect the repository to a Netlify project, with `main` as the production branch.
@@ -134,7 +141,7 @@ The site has no build step. The one generated file is `admin/identity.js`; run `
 4. Invite the owner and give that user the role `admin`.
 5. Open the link in the invite email and choose a password.
 
-A fork also needs its own repository name in the files in `functions/`, and its own domain in `netlify.toml`, `index.html`, `sitemap.xml` and `lib/submissions.mjs`.
+A fork also needs its own repository name in the files in `functions/`, and its own domain in `netlify.toml`, the HTML pages, `sitemap.xml`, `lib/share.mjs` and `lib/submissions.mjs`, and its own name, contact details and wording on the information pages.
 
 ## Security
 
@@ -154,6 +161,7 @@ A fork also needs its own repository name in the files in `functions/`, and its 
 - **Sharing:** posts are filled in where the platform allows it, and copied where it does not.
 - **Security:** submitted text is displayed safely, and fonts and styles are served from the site instead of other servers.
 - **Accessibility:** text colors now follow the chosen theme, even when the device is set to the other one.
+- **Information pages:** added About, Accessibility and Privacy pages, and removed the email field from the form.
 - **Maintenance:** added automated tests and this README.
 
 The site as it was before this work is kept on the `restore-point-2026-12-07` branch.
