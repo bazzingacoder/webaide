@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-3d5ea94e-b55a-4b6f-b04e-51e2e7c5be01",
+        "categoryId": "accessibility-standards",
+        "Resource Text": "test1",
+        "URL": "https://www.testers.com",
+        "Description": "a tst resource"
     }
 ]
