@@ -18,7 +18,7 @@ const pull = (number, changes = {}) => ({
 });
 
 // A stand-in for GitHub that records every write.
-function fakeGitHub(pulls = [], entries = {}, { failClose } = {}) {
+function fakeGitHub(pulls = [], entries = {}, { failClose, failDelete } = {}) {
   const writes = [];
   const record = (name, data = {}) => async args => { writes.push([name, args]); return { data }; };
   return {
@@ -26,6 +26,7 @@ function fakeGitHub(pulls = [], entries = {}, { failClose } = {}) {
     git: {
       getRef: async () => ({ data: { object: { sha: "main" } } }),
       getCommit: async () => ({ data: { tree: { sha: "t" } } }),
+      deleteRef: async args => { if (failDelete) throw new Error("down"); writes.push(["delete", args]); },
       createRef: record("branch"), createTree: record("tree", { sha: "t2" }), createCommit: record("commit", { sha: "c2" }), updateRef: record("publish"),
     },
     repos: {
@@ -151,19 +152,29 @@ for (const [name, options, status] of [
   });
 }
 
-test("rejecting closes one submission, but not on a preview site", async () => {
+test("rejecting closes one submission and deletes its branch, but not on a preview site", async () => {
   const live = await inbox({ method: "POST", reject: 5, octokit: fakeGitHub([pull(5)]) });
-  assert.deepEqual(live.writes, [["close", { ...repo, pull_number: 5, state: "closed" }]]);
+  assert.deepEqual(live.writes, [
+    ["close", { ...repo, pull_number: 5, state: "closed" }],
+    ["delete", { ...repo, ref: "heads/submission-5" }],
+  ]);
   const preview = await inbox({ method: "POST", reject: 5, octokit: fakeGitHub([pull(5)]), canSave: false });
   assert.equal(preview.body.saved, false);
   assert.deepEqual(preview.writes, []);
+});
+
+test("a branch that cannot be deleted does not block the rejection", async () => {
+  const { status, body, writes } = await inbox({ method: "POST", reject: 5, octokit: fakeGitHub([pull(5)], {}, { failDelete: true }) });
+  assert.equal(status, 200);
+  assert.equal(body.saved, true);
+  assert.deepEqual(writes.map(([name]) => name), ["close"]);
 });
 
 const publish = async (numbers, octokit) => {
   const body = { resources: [...files["resources.json"], suggested], categories: files["categories.json"], versions: { resources: "v-resources.json", categories: "v-categories.json" }, submissions: numbers };
   const req = new Request("https://webaide.in/api/admin/resources", { method: "POST", headers: { Origin: "https://webaide.in" }, body: JSON.stringify(body) });
   const res = await handleAdminRequest(req, { getUser: async () => admin, verifyOrigin: verifyRequestOrigin, octokit, repo, canSave: true });
-  return { status: res.status, body: await res.json(), closed: octokit.writes.filter(([name]) => name === "close").map(([, args]) => args.pull_number), order: octokit.writes.map(([name]) => name) };
+  return { status: res.status, body: await res.json(), closed: octokit.writes.filter(([name]) => name === "close").map(([, args]) => args.pull_number), deleted: octokit.writes.filter(([name]) => name === "delete").map(([, args]) => args.ref), order: octokit.writes.map(([name]) => name) };
 };
 
 test("publishing closes only the submissions that were published", async () => {
@@ -171,6 +182,7 @@ test("publishing closes only the submissions that were published", async () => {
   const result = await publish([5, 6, 7, 9, "x"], octokit);
   assert.equal(result.status, 200);
   assert.deepEqual(result.closed, [5]);
+  assert.deepEqual(result.deleted, ["heads/submission-5"]);
   assert.deepEqual(result.body.notClosed, [6, 7, 9, "x"]);
   assert.ok(result.order.indexOf("publish") < result.order.indexOf("close"));
 });
@@ -180,4 +192,5 @@ test("a problem closing a submission does not undo the publish", async () => {
   assert.equal(result.status, 200);
   assert.equal(result.body.saved, true);
   assert.deepEqual(result.body.notClosed, [5]);
+  assert.deepEqual(result.deleted, []);
 });
