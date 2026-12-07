@@ -452,7 +452,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <button type="button" class="btn btn-icon card-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="${menuId}" aria-label="Options for ${title}">${icons.more}</button>
                 <div id="${menuId}" class="card-menu hidden" role="menu" aria-label="Options for ${title}">
                     ${navigator.share ? menuItem('share-device', icons.share, 'Share…') : ''}
-                    ${menuItem('share-x', icons.x, 'Share on X')}
+                    ${menuItem('share-x', icons.x, 'Share on X', 'Also copies the text')}
                     ${menuItem('share-linkedin', icons.linkedin, 'Share on LinkedIn', 'Also copies the text')}
                     ${menuItem('share-facebook', icons.facebook, 'Share on Facebook', 'Copies the text for you to paste')}
                     ${menuItem('copy', icons.copy, 'Copy text and link')}
@@ -844,7 +844,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (error.name !== 'AbortError') showToast('Sharing did not work. Try copying the text instead.', 'error');
             });
         } else if (action === 'share-x') {
-            openShare(shareOnX(postTextForX(data)));
+            const post = postTextForX(data);
+            copyText(post, 'Post text copied. If your X post is empty, paste it in.');
+            openShare(shareOnX(post));
         } else if (action === 'share-linkedin') {
             copyText(text, 'Post text copied. If your LinkedIn post is empty, paste it in.');
             openShare(shareOnLinkedIn(text, data.URL, isPhone));
