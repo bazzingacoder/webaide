@@ -1,22 +1,30 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Webaide: Web Accessibility Info & Development Ecosystem</title>
     
+    <meta name="description" content="Web accessibility standards, guides, checklists and testing tools, collected in one place.">
     <link rel="canonical" href="https://webaide.in">
     <meta property="og:title" content="Webaide: Web Accessibility Info & Development Ecosystem">
-    <meta property="og:description" content="Your central hub for Accessibility Info & a complete Development Ecosystem of tools, guides, and standards.">
+    <meta property="og:description" content="Web accessibility standards, guides, checklists and testing tools, collected in one place.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://webaide.in">
+    <meta property="og:image" content="https://webaide.in/images/social-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Webaide logo with the words: Web accessibility resources, all in one place">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Webaide: Accessibility Info & Development Ecosystem">
-    <meta name="twitter:description" content="Your central hub for Accessibility Info & a complete Development Ecosystem of tools, guides, and standards.">
+    <meta name="twitter:description" content="Web accessibility standards, guides, checklists and testing tools, collected in one place.">
     <meta name="google-site-verification" content="DQ1JY69d6M8pRf4rs-7FakiRcgmaeb0O6PwxfN6IZ8s" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/images/icon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+    <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
 
     <script>
       // Netlify's invite and password emails link to the home page. Send them on to
@@ -29,8 +37,6 @@
     </script>
 
     <link rel="stylesheet" href="style.css">
-    <!-- Built by "npm run build:css". Must come after style.css. -->
-    <link rel="stylesheet" href="tailwind.css">
 
     <script>
       // Load theme from localStorage before page renders to prevent flash of wrong theme.
@@ -139,255 +145,231 @@
     </script>
 </head>
 <body>
+    <div class="sr-only" id="announcer" aria-live="polite"></div>
 
-    <!-- Ambient Glowing Backdrops -->
-    <div class="ambient-glow-wrapper">
-        <div class="ambient-aura aura-1"></div>
-        <div class="ambient-aura aura-2"></div>
-    </div>
+    <a href="#search-input" class="skip-link">Skip to search</a>
+    <a href="#resources" class="skip-link">Skip to resources</a>
 
-    <div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>
-
-    <a href="#search-input" id="skip-to-search" class="skip-link">Skip to search</a>
-    <a href="#main-content" id="skip-to-main" class="skip-link">Skip to main content</a>
-
-    <!-- Floating Navigation -->
-    <header class="px-4 sm:px-6 lg:px-8">
-        <nav class="floating-nav max-w-6xl mx-auto flex items-center justify-between transition-all duration-300">
-            <a href="#" class="flex items-center" aria-label="Webaide Home">
-                <svg class="webaide-logo" viewBox="0 0 160 40" xmlns="http://www.w3.org/2000/svg" role="img">
-                  <title>Webaide Logo</title>
-                  <defs>
-                    <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="var(--color-brand-primary)"/>
-                      <stop offset="100%" stop-color="var(--color-brand-accent)"/>
-                    </linearGradient>
-                  </defs>
-                  <!-- Premium Custom Infinity-Access Loop Logo mark -->
-                  <path d="M12 20 C 12 13.5, 20 8, 28 20 C 36 32, 44 26.5, 44 20 C 44 13.5, 36 8, 28 20 C 20 32, 12 26.5, 12 20 Z" fill="none" stroke="url(#logo-grad)" stroke-width="4.5" stroke-linecap="round"/>
-                  <circle cx="28" cy="20" r="3" fill="var(--color-brand-accent)"/>
-                  <text x="56" y="28" font-family="'Outfit', sans-serif" font-size="22" font-weight="800" fill="var(--color-text-primary)">Web<tspan fill="url(#logo-grad)">aide</tspan></text>
+    <header class="site-header">
+        <div class="container header-row">
+            <a href="/" class="logo" aria-label="Webaide home">
+                <svg class="logo-mark" viewBox="8 8 40 24" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="var(--color-brand-primary)"/>
+                            <stop offset="100%" stop-color="var(--color-brand-accent)"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M12 20 C 12 13.5, 20 8, 28 20 C 36 32, 44 26.5, 44 20 C 44 13.5, 36 8, 28 20 C 20 32, 12 26.5, 12 20 Z" fill="none" stroke="url(#logo-gradient)" stroke-width="4.5" stroke-linecap="round"/>
+                    <circle cx="28" cy="20" r="3" fill="var(--color-brand-accent)"/>
                 </svg>
+                <span class="logo-text">Web<span>aide</span></span>
             </a>
-            <div class="flex items-center gap-3">
-                <button id="open-feedback-modal-btn" class="btn btn-primary text-xs sm:text-sm">Suggest / Feedback</button>
-                <button id="theme-toggle" aria-label="Activate light mode">
-                    <svg id="theme-toggle-sun" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                    <svg id="theme-toggle-moon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+            <div class="header-actions">
+                <button type="button" id="favorites-toggle" class="btn btn-quiet" aria-pressed="false">
+                    <svg class="icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                    <span class="label-wide">Favorites</span>
+                    <span id="favorites-count"></span>
+                </button>
+                <button type="button" class="btn btn-primary" data-open-form="resource">
+                    <span>Suggest<span class="only-wide"> a resource</span></span>
+                </button>
+                <button type="button" id="theme-toggle" class="btn btn-icon">
+                    <svg class="icon" data-theme-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <svg class="icon" data-theme-icon="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
                 </button>
             </div>
-        </nav>
+        </div>
     </header>
 
-    <main id="main-content" class="container mx-auto p-4 md:p-6 lg:p-8 outline-none">
-        <!-- Hero Banner -->
-        <section class="hero-section">
-            <h1 id="main-heading" tabindex="-1" class="outline-none">Welcome to Webaide</h1>
-            <p>The Web Accessibility Info & Development Ecosystem.<br class="hidden sm:block"/>Discover essential tools, standard cheat sheets, and guidelines to design barrier-free experiences.</p>
-            
-            <div id="social-share-container">
-                <p>Share this resource hub</p>
-                <div class="flex flex-wrap justify-center items-center gap-3">
-                    <a id="share-twitter" href="#" target="_blank" rel="noopener noreferrer" class="social-share-btn" aria-label="Share Webaide on X">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
-                    </a>
-                    <a id="share-facebook" href="#" target="_blank" rel="noopener noreferrer" class="social-share-btn" aria-label="Share Webaide on Facebook">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"></path></svg>
-                    </a>
-                    <a id="share-linkedin" href="#" target="_blank" rel="noopener noreferrer" class="social-share-btn" aria-label="Share Webaide on LinkedIn">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.98v16h4.98v-8.369c0-2.029 1.56-2.029 1.56 0v8.369h4.98v-10.36c0-4.008-2.903-3.674-4.98-1.745z"></path></svg>
-                    </a>
-                    <button id="copy-link-btn" class="copy-link-btn" aria-label="Copy page link">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-                        <span id="copy-link-text">Copy Link</span>
-                    </button>
-                </div>
-            </div>
-        </section>
+    <main class="container">
+        <div class="intro">
+            <h1 id="main-heading" tabindex="-1">Web <span>accessibility</span> resources, all in one place</h1>
+            <p>Find standards, guides, checklists and testing tools that help you design and build for everyone.</p>
+        </div>
 
-        <!-- Search and filters controls bar -->
-        <search id="search-and-filter-controls" class="px-4 sm:px-6 lg:px-8" role="search">
-            <div class="search-controls-wrapper">
-                <div id="search-container">
-                    <div class="search-icon">
-                        <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                    </div>
-                    <input type="text" id="search-input" placeholder="Search for any resource..." role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="suggestions-list">
-                    <button id="clear-search-btn" class="clear-search-btn hidden" aria-label="Clear search query">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-                    </button>
-                    <ul id="suggestions-list" role="listbox" aria-label="Search suggestions" class="hidden"></ul>
-                </div>
-                
-                <div class="filters-row">
-                    <div id="filter-container" role="group" aria-label="Resource Categories">
-                        <!-- Dynamic filter buttons -->
-                    </div>
-                    
-                    <button id="view-toggle" aria-label="Switch to List View">
-                        <svg id="view-toggle-grid" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-                        <svg id="view-toggle-list" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                    </button>
-                </div>
-                <div id="search-results-announcer" class="sr-only" aria-live="polite"></div>
+        <search id="search-bar">
+            <div id="search-container">
+                <label for="search-input" class="sr-only">Search resources</label>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                <input type="text" id="search-input" placeholder="Search resources" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions-list">
+                <button type="button" id="clear-search-btn" class="btn btn-icon hidden" aria-label="Clear search">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+                <ul id="suggestions-list" role="listbox" aria-label="Search suggestions" class="hidden"></ul>
             </div>
         </search>
-        
-        <!-- Resources Grid list wrapper -->
-        <div id="resources" class="mt-6 sm:mt-8 lg:mt-12">
-            <div id="skeleton-loader">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-                    <div class="skeleton-card"></div>
-                    <div class="skeleton-card"></div>
-                    <div class="skeleton-card"></div>
-                    <div class="skeleton-card"></div>
-                    <div class="skeleton-card"></div>
-                    <div class="skeleton-card"></div>
-                    <div class="skeleton-card"></div>
-                    <div class="skeleton-card"></div>
+
+        <div class="filters">
+            <button type="button" class="btn btn-secondary disclosure" aria-expanded="false" aria-controls="filter-container">
+                <span>Filter by category<span id="filter-count"></span></span>
+            </button>
+            <div id="filter-container" class="disclosure-panel" role="group" aria-label="Filter by category"></div>
+        </div>
+
+        <div class="layout">
+            <nav class="jump" aria-label="Jump to category">
+                <button type="button" class="btn btn-secondary disclosure" aria-expanded="false" aria-controls="jump-panel">
+                    <span>Jump to category</span>
+                </button>
+                <div id="jump-panel" class="disclosure-panel">
+                    <p class="panel-title" aria-hidden="true">Jump to category</p>
+                    <ul id="jump-list" role="list"></ul>
                 </div>
-            </div>
-            <div id="no-results-message" class="hidden text-center py-16">
-                <h3 class="text-xl font-bold text-slate-700 dark:text-slate-200">No Results Found</h3>
-                <p class="text-slate-500 dark:text-slate-400 mt-2">Try adjusting your search or filter criteria.</p>
+            </nav>
+
+            <div id="resources" tabindex="-1">
+                <div class="results-row">
+                    <p id="result-count" role="status">Loading resources…</p>
+                    <button type="button" id="view-toggle" class="btn btn-secondary">
+                        <svg class="icon" data-view-icon="grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        <svg class="icon" data-view-icon="list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                        <span></span>
+                    </button>
+                </div>
+                <div id="skeleton-loader" class="card-grid" aria-hidden="true">
+                    <div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>
+                </div>
+                <div id="no-results-message" class="hidden">
+                    <h2></h2>
+                    <p></p>
+                </div>
             </div>
         </div>
     </main>
 
-    <!-- Feedback Modal Dialog -->
-    <div id="feedback-modal-overlay">
-        <div id="feedback-modal" role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title">
-            <button id="close-feedback-modal-btn" aria-label="Close dialog">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
-            <h2 id="feedback-modal-title" class="text-xl font-bold mb-6 text-slate-900 dark:text-slate-100">Submit Feedback or Suggest a Resource</h2>
-            
-            <form id="feedback-form" name="feedback" method="POST" data-netlify="true">
-                <input type="hidden" name="form-name" value="feedback" />
-                <p class="hidden">
-                    <label>Don't fill this out if you're human: <input name="bot-field" /></label>
-                </p>
-                <input type="hidden" id="feedback-context" name="feedback-context" value="">
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                    <div>
-                        <label for="submitter-name" class="form-label">Name <span class="text-red-500">*</span></label>
-                        <input type="text" id="submitter-name" name="name" required class="form-input">
-                    </div>
-                    <div>
-                        <label for="submitter-email" class="form-label">Email (Optional)</label>
-                        <input type="email" id="submitter-email" name="email" class="form-input">
-                    </div>
-                </div>
-
-                <fieldset class="mb-6">
-                    <legend>What would you like to submit? <span class="text-red-500">*</span></legend>
-                    <div class="flex items-center gap-6 mt-2">
-                        <div class="flex items-center">
-                            <input type="radio" id="type-feedback" name="submission-type" value="feedback" required class="form-radio">
-                            <label for="type-feedback" class="ml-2 text-sm text-slate-900 dark:text-slate-200">Feedback</label>
-                        </div>
-                        <div class="flex items-center">
-                            <input type="radio" id="type-resource" name="submission-type" value="resource" class="form-radio">
-                            <label for="type-resource" class="ml-2 text-sm text-slate-900 dark:text-slate-200">Resource to Feature</label>
-                        </div>
-                    </div>
-                </fieldset>
-                
-                <div id="feedback-fields" class="hidden space-y-4">
-                    <div>
-                        <label for="feedback-text" class="form-label">Your Feedback <span class="text-red-500">*</span></label>
-                        <textarea id="feedback-text" name="feedback-text" rows="5" class="form-input"></textarea>
-                    </div>
-                </div>
-
-                <div id="resource-fields" class="hidden space-y-4">
-                    <div class="submission-rules">
-                        <p>Webaide features resources that are:</p>
-                        <ul>
-                            <li>about accessibility</li>
-                            <li>free to use and in English</li>
-                            <li>not promoting a paid product or service</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <label for="resource-title" class="form-label">Resource Title <span class="text-red-500">*</span></label>
-                        <input type="text" id="resource-title" name="resource-title" required maxlength="120" class="form-input">
-                    </div>
-                    <div>
-                        <label for="resource-category" class="form-label">Category <span class="text-red-500">*</span></label>
-                        <select id="resource-category" name="resource-category" required class="form-input">
-                            <option value="">Select a category...</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="resource-description" class="form-label">Description <span class="text-red-500">*</span></label>
-                        <textarea id="resource-description" name="resource-description" rows="3" required maxlength="300" aria-describedby="description-hint" class="form-input"></textarea>
-                        <p id="description-hint" class="form-hint">Say what it offers in one or two sentences, up to 300 characters.</p>
-                    </div>
-                    <div>
-                        <label for="resource-url" class="form-label">URL <span class="text-red-500">*</span></label>
-                        <input type="url" id="resource-url" name="resource-url" placeholder="https://example.com" required class="form-input">
-                    </div>
-                    <div class="form-check">
-                        <input type="checkbox" id="resource-rules" name="resource-rules" value="yes" required>
-                        <label for="resource-rules">This resource follows the rules above. <span class="text-red-500">*</span></label>
-                    </div>
-                </div>
-
-                <p id="submission-error" class="form-error" role="alert"></p>
-
-                <div class="mt-8 text-right">
-                    <button type="submit" id="submission-button" class="btn btn-primary">Submit</button>
-                </div>
-            </form>
-        </div>
-    </div>
-    
-    <!-- Back to top trigger -->
-    <button aria-label="Back to top" id="back-to-top">
-        <svg class="progress-svg" viewBox="0 0 36 36">
-            <circle class="bg" cx="18" cy="18" r="16"></circle>
-            <circle class="bar" cx="18" cy="18" r="16"></circle>
-        </svg>
-        <svg class="w-5 h-5 relative z-10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
-    </button>
-
-    <!-- Toasts Popup Container -->
-    <div id="toast-container" class="fixed bottom-5 left-5 z-[110] flex flex-col gap-2 pointer-events-none" aria-live="polite"></div>
-
     <footer class="site-footer">
-        <div class="grid">
-            <div class="footer-about">
-                <h3 class="footer-heading">About Webaide</h3>
-                <p class="mt-4">Webaide is a community-driven resource hub dedicated to making the web more accessible for everyone. Discover tools, guides, and standards to help you build inclusive digital experiences.</p>
-            </div>
-            <div class="footer-links">
-                <h3 class="footer-heading">Quick Links</h3>
-                <ul class="mt-4">
-                    <li><a href="#">Home</a></li>
-                    <li><a href="#" id="footer-suggest-link">Suggest a Resource</a></li>
-                </ul>
-            </div>
-            <div class="footer-connect">
-                <h3 class="footer-heading">Connect</h3>
-                <p class="mt-4 mb-4">This project is open source! Contributions are welcome.</p>
-                <div class="github-link-container">
-                    <a href="https://github.com/bazzingacoder/webaide" target="_blank" rel="noopener noreferrer" class="github-link">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
-                        <span>View on GitHub</span>
-                    </a>
+        <div class="container">
+            <div class="footer-columns">
+                <div>
+                    <p class="logo">
+                        <svg class="logo-mark" viewBox="8 8 40 24" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="logo-gradient-footer" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="var(--color-brand-primary)"/>
+                            <stop offset="100%" stop-color="var(--color-brand-accent)"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M12 20 C 12 13.5, 20 8, 28 20 C 36 32, 44 26.5, 44 20 C 44 13.5, 36 8, 28 20 C 20 32, 12 26.5, 12 20 Z" fill="none" stroke="url(#logo-gradient-footer)" stroke-width="4.5" stroke-linecap="round"/>
+                    <circle cx="28" cy="20" r="3" fill="var(--color-brand-accent)"/>
+                </svg>
+                        <span class="logo-text">Web<span>aide</span></span>
+                    </p>
+                    <p>Webaide is a community-driven collection of resources for making the web accessible to everyone.</p>
+                </div>
+                <nav aria-labelledby="footer-explore">
+                    <h2 id="footer-explore">Explore</h2>
+                    <ul id="footer-categories" role="list"></ul>
+                </nav>
+                <div>
+                    <h2>Take part</h2>
+                    <ul role="list">
+                        <li><button type="button" class="text-button" data-open-form="resource">Suggest a resource</button></li>
+                        <li><button type="button" class="text-button" data-open-form="feedback">Send feedback</button></li>
+                        <li><button type="button" class="text-button" data-open-form="accessibility">Report an accessibility problem</button></li>
+                    </ul>
                 </div>
             </div>
-        </div>
-        <div class="footer-copyright">
-            <p>© 2026 Webaide. All Rights Reserved.</p>
+            <div class="footer-bottom">
+                <p>© 2026 Webaide. All Rights Reserved.</p>
+                <div class="share-site" role="group" aria-label="Share Webaide">
+                    <span aria-hidden="true">Share Webaide</span>
+                    <a id="share-twitter" class="btn btn-icon" target="_blank" rel="noopener noreferrer" aria-label="Share Webaide on X"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></a>
+                    <a id="share-facebook" class="btn btn-icon" target="_blank" rel="noopener noreferrer" aria-label="Share Webaide on Facebook"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"></path></svg></a>
+                    <a id="share-linkedin" class="btn btn-icon" target="_blank" rel="noopener noreferrer" aria-label="Share Webaide on LinkedIn"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.98v16h4.98v-8.369c0-2.029 1.56-2.029 1.56 0v8.369h4.98v-10.36c0-4.008-2.903-3.674-4.98-1.745z"></path></svg></a>
+                    <button type="button" id="copy-link-btn" class="btn btn-secondary"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg><span>Copy link</span></button>
+                </div>
+            </div>
         </div>
     </footer>
 
-    <script src="script.js"></script>
+    <button type="button" id="back-to-top" class="btn btn-icon" aria-label="Back to top">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+    </button>
 
+    <div id="toast-container"></div>
+
+    <dialog id="feedback-modal" aria-labelledby="feedback-modal-title">
+        <button type="button" id="close-feedback-modal-btn" class="btn btn-icon" aria-label="Close">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+        <h2 id="feedback-modal-title"></h2>
+        <p class="form-note">Fields marked * are required.</p>
+
+        <form id="feedback-form" name="feedback" method="POST" data-netlify="true">
+            <input type="hidden" name="form-name" value="feedback">
+            <p class="hidden">
+                <label>Don't fill this out if you're human: <input name="bot-field"></label>
+            </p>
+            <input type="hidden" id="feedback-context" name="feedback-context" value="">
+
+            <div class="field-pair">
+                <div>
+                    <label for="submitter-name">Name <span class="required" aria-hidden="true">*</span></label>
+                    <input type="text" id="submitter-name" name="name" autocomplete="name" required autofocus>
+                </div>
+                <div>
+                    <label for="submitter-email">Email (optional)</label>
+                    <input type="email" id="submitter-email" name="email" autocomplete="email">
+                </div>
+            </div>
+
+            <fieldset>
+                <legend>What would you like to send? <span class="required" aria-hidden="true">*</span></legend>
+                <div class="choice">
+                    <input type="radio" id="type-resource" name="submission-type" value="resource" required>
+                    <label for="type-resource">A resource to feature</label>
+                </div>
+                <div class="choice">
+                    <input type="radio" id="type-feedback" name="submission-type" value="feedback">
+                    <label for="type-feedback">Feedback</label>
+                </div>
+            </fieldset>
+
+            <div id="feedback-fields" class="hidden">
+                <label for="feedback-text">Your feedback <span class="required" aria-hidden="true">*</span></label>
+                <textarea id="feedback-text" name="feedback-text" rows="5" required></textarea>
+            </div>
+
+            <div id="resource-fields" class="hidden">
+                <div class="submission-rules">
+                    <p>Webaide features resources that are:</p>
+                    <ul>
+                        <li>about accessibility</li>
+                        <li>free to use and in English</li>
+                        <li>not promoting a paid product or service</li>
+                    </ul>
+                </div>
+                <div>
+                    <label for="resource-title">Resource title <span class="required" aria-hidden="true">*</span></label>
+                    <input type="text" id="resource-title" name="resource-title" required maxlength="120">
+                </div>
+                <div>
+                    <label for="resource-category">Category <span class="required" aria-hidden="true">*</span></label>
+                    <select id="resource-category" name="resource-category" required>
+                        <option value="">Select a category</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="resource-description">Description <span class="required" aria-hidden="true">*</span></label>
+                    <textarea id="resource-description" name="resource-description" rows="3" required maxlength="300" aria-describedby="description-hint"></textarea>
+                    <p id="description-hint" class="form-note">Say what it offers in one or two sentences, up to 300 characters.</p>
+                </div>
+                <div>
+                    <label for="resource-url">Web address <span class="required" aria-hidden="true">*</span></label>
+                    <input type="url" id="resource-url" name="resource-url" placeholder="https://example.com" required>
+                </div>
+                <div class="choice">
+                    <input type="checkbox" id="resource-rules" name="resource-rules" value="yes" required>
+                    <label for="resource-rules">This resource follows the rules above. <span class="required" aria-hidden="true">*</span></label>
+                </div>
+            </div>
+
+            <p id="submission-error" role="alert"></p>
+            <button type="submit" id="submission-button" class="btn btn-primary">Submit</button>
+        </form>
+    </dialog>
+
+    <script type="module" src="script.js"></script>
 </body>
 </html>
