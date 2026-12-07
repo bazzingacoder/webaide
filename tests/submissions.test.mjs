@@ -1,0 +1,183 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { verifyRequestOrigin } from "@netlify/identity";
+import { handleAdminRequest, handleSubmissionsRequest } from "../lib/admin-api.mjs";
+import { addressKey } from "../lib/resource-rules.mjs";
+import { handleSubmission } from "../lib/submissions.mjs";
+
+const read = file => JSON.parse(fs.readFileSync(new URL(`../${file}`, import.meta.url), "utf8"));
+const files = { "resources.json": read("resources.json"), "categories.json": read("categories.json") };
+const repo = { owner: "o", repo: "r" };
+const admin = { roles: ["admin"] };
+const suggested = { id: "r-new", categoryId: "guides", "Resource Text": "New", URL: "https://new.example/", Description: "Text" };
+
+const pull = (number, changes = {}) => ({
+  number, state: "open", created_at: "2026-12-01T00:00:00Z", body: "URL: https://new.example/",
+  base: { ref: "main" }, head: { ref: `submission-${number}`, sha: `s${number}`, repo: { full_name: "o/r" } }, ...changes,
+});
+
+// A stand-in for GitHub that records every write.
+function fakeGitHub(pulls = [], entries = {}, { failClose } = {}) {
+  const writes = [];
+  const record = (name, data = {}) => async args => { writes.push([name, args]); return { data }; };
+  return {
+    writes,
+    git: {
+      getRef: async () => ({ data: { object: { sha: "main" } } }),
+      getCommit: async () => ({ data: { tree: { sha: "t" } } }),
+      createRef: record("branch"), createTree: record("tree", { sha: "t2" }), createCommit: record("commit", { sha: "c2" }), updateRef: record("publish"),
+    },
+    repos: {
+      getBranch: async () => ({ data: { commit: { sha: "main" } } }),
+      getContent: async ({ path, ref }) => {
+        const items = ref in entries ? [...files[path], entries[ref]] : files[path];
+        return { data: { sha: `v-${path}`, content: Buffer.from(JSON.stringify(items)).toString("base64") } };
+      },
+      createOrUpdateFileContents: record("file"),
+    },
+    pulls: {
+      list: async () => ({ data: pulls }),
+      get: async ({ pull_number }) => {
+        const data = pulls.find(item => item.number === pull_number);
+        if (!data) throw Object.assign(new Error("Not Found"), { status: 404 });
+        return { data };
+      },
+      create: record("pull"),
+      update: async args => { if (failClose) throw new Error("down"); writes.push(["close", args]); },
+    },
+  };
+}
+
+const submit = async (fields = {}, octokit = fakeGitHub(), canSave = true) => {
+  const body = new URLSearchParams({
+    "resource-title": " New  tool ", "resource-category": "guides", "resource-url": "https://new.example/",
+    "resource-description": "Helps people.", "resource-rules": "yes", "bot-field": "", ...fields,
+  });
+  const res = await handleSubmission(new Request("https://webaide.in/x", { method: "POST", body: body.toString() }), { octokit, repo, canSave });
+  return { status: res.status, body: await res.json(), writes: octokit.writes };
+};
+
+test("addresses that lead to the same page share a key", () => {
+  const key = addressKey("https://www.example.com/a/");
+  for (const same of ["http://example.com/a", "https://EXAMPLE.com/a/?utm_source=x&fbclid=1"]) assert.equal(addressKey(same), key);
+  for (const other of ["https://example.com/b", "https://example.com/a?page=2", "https://example.com/a#part"]) assert.notEqual(addressKey(other), key);
+});
+
+test("a good submission becomes a pull request on its own branch", async () => {
+  const { status, writes } = await submit({ "resource-description": "Ping @someone ``` [x](https://evil.example)" });
+  assert.equal(status, 200);
+  assert.deepEqual(writes.map(([name]) => name), ["branch", "file", "pull"]);
+  const saved = JSON.parse(Buffer.from(writes[1][1].content, "base64").toString("utf8"));
+  assert.equal(saved.length, files["resources.json"].length + 1);
+  assert.equal(saved.at(-1)["Resource Text"], "New tool");
+  assert.match(writes[0][1].ref, /^refs\/heads\/submission-\d+$/);
+  assert.equal(writes[2][1].body.match(/```/g).length, 2, "details stay inside one code block");
+});
+
+for (const [name, fields, field] of [
+  ["a blank title", { "resource-title": " " }, "resource-title"],
+  ["a long title", { "resource-title": "x".repeat(121) }, "resource-title"],
+  ["a missing description", { "resource-description": "" }, "resource-description"],
+  ["a long description", { "resource-description": "x".repeat(301) }, "resource-description"],
+  ["a script address", { "resource-url": "javascript:alert(1)" }, "resource-url"],
+  ["an unknown category", { "resource-category": "nope" }, "resource-category"],
+  ["unconfirmed rules", { "resource-rules": "" }, "resource-rules"],
+  ["a listed address", { "resource-url": `${files["resources.json"][1].URL}?utm_source=x` }, "resource-url"],
+]) {
+  test(`the form refuses ${name}`, async () => {
+    const result = await submit(fields);
+    assert.equal(result.status, 400);
+    assert.equal(result.body.field, field);
+    assert.deepEqual(result.writes, []);
+  });
+}
+
+test("the form refuses an address that is already waiting", async () => {
+  const result = await submit({ "resource-url": "http://www.new.example" }, fakeGitHub([pull(5)]));
+  assert.equal(result.status, 400);
+  assert.match(result.body.message, /waiting/);
+});
+
+test("spam bots are told it worked, but nothing is created", async () => {
+  const { status, writes } = await submit({ "bot-field": "x" });
+  assert.equal(status, 200);
+  assert.deepEqual(writes, []);
+});
+
+test("preview sites check a submission but never send it", async () => {
+  const { status, body, writes } = await submit({}, fakeGitHub(), false);
+  assert.equal(status, 200);
+  assert.match(body.message, /preview/);
+  assert.deepEqual(writes, []);
+});
+
+const inbox = async ({ method = "GET", user = admin, origin = "https://webaide.in", reject, octokit, canSave = true }) => {
+  const req = new Request("https://webaide.in/api/admin/submissions", { method, headers: origin ? { Origin: origin } : {}, body: method === "POST" ? JSON.stringify({ reject }) : undefined });
+  const res = await handleSubmissionsRequest(req, { getUser: async () => user, verifyOrigin: verifyRequestOrigin, octokit, repo, canSave });
+  return { status: res.status, body: await res.json(), writes: octokit.writes };
+};
+const strangers = [
+  pull(6, { head: { ref: "submission-6", sha: "s6", repo: { full_name: "stranger/r" } } }),
+  pull(7, { head: { ref: "other-work", sha: "s7", repo: { full_name: "o/r" } } }),
+  pull(8, { head: { ref: "submission-8", sha: "s8", repo: null } }),
+];
+
+test("the inbox lists only pull requests made by the form", async () => {
+  const { status, body } = await inbox({ octokit: fakeGitHub([pull(5), ...strangers], { s5: suggested }) });
+  assert.equal(status, 200);
+  assert.deepEqual(body.submissions, [{ number: 5, date: "2026-12-01T00:00:00Z", resource: suggested }]);
+});
+
+test("an entry without a usable ID gets a steady one", async () => {
+  const { body } = await inbox({ octokit: fakeGitHub([pull(5)], { s5: { "Resource Text": 4 } }) });
+  assert.deepEqual(body.submissions[0].resource, { id: "r-submission-5", categoryId: "", "Resource Text": "", URL: "", Description: "" });
+});
+
+for (const [name, options, status] of [
+  ["logged-out readers", { user: null }, 401],
+  ["logged-out rejections", { method: "POST", user: null, reject: 5 }, 401],
+  ["readers without the role", { user: { roles: [] } }, 403],
+  ["rejections from another site", { method: "POST", origin: "https://evil.example", reject: 5 }, 403],
+  ["other people's pull requests", { method: "POST", reject: 6 }, 404],
+  ["ordinary pull requests", { method: "POST", reject: 7 }, 404],
+  ["unknown numbers", { method: "POST", reject: 99 }, 404],
+  ["things that are not numbers", { method: "POST", reject: "5/merge" }, 404],
+]) {
+  test(`the inbox refuses ${name}`, async () => {
+    const result = await inbox({ ...options, octokit: fakeGitHub([pull(5), ...strangers], { s5: suggested }) });
+    assert.equal(result.status, status);
+    assert.deepEqual(result.writes, []);
+  });
+}
+
+test("rejecting closes one submission, but not on a preview site", async () => {
+  const live = await inbox({ method: "POST", reject: 5, octokit: fakeGitHub([pull(5)]) });
+  assert.deepEqual(live.writes, [["close", { ...repo, pull_number: 5, state: "closed" }]]);
+  const preview = await inbox({ method: "POST", reject: 5, octokit: fakeGitHub([pull(5)]), canSave: false });
+  assert.equal(preview.body.saved, false);
+  assert.deepEqual(preview.writes, []);
+});
+
+const publish = async (numbers, octokit) => {
+  const body = { resources: [...files["resources.json"], suggested], categories: files["categories.json"], versions: { resources: "v-resources.json", categories: "v-categories.json" }, submissions: numbers };
+  const req = new Request("https://webaide.in/api/admin/resources", { method: "POST", headers: { Origin: "https://webaide.in" }, body: JSON.stringify(body) });
+  const res = await handleAdminRequest(req, { getUser: async () => admin, verifyOrigin: verifyRequestOrigin, octokit, repo, canSave: true });
+  return { status: res.status, body: await res.json(), closed: octokit.writes.filter(([name]) => name === "close").map(([, args]) => args.pull_number), order: octokit.writes.map(([name]) => name) };
+};
+
+test("publishing closes only the submissions that were published", async () => {
+  const octokit = fakeGitHub([pull(5), pull(9), ...strangers], { s5: suggested, s9: { ...suggested, id: "r-other" } });
+  const result = await publish([5, 6, 7, 9, "x"], octokit);
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.closed, [5]);
+  assert.deepEqual(result.body.notClosed, [6, 7, 9, "x"]);
+  assert.ok(result.order.indexOf("publish") < result.order.indexOf("close"));
+});
+
+test("a problem closing a submission does not undo the publish", async () => {
+  const result = await publish([5], fakeGitHub([pull(5)], { s5: suggested }, { failClose: true }));
+  assert.equal(result.status, 200);
+  assert.equal(result.body.saved, true);
+  assert.deepEqual(result.body.notClosed, [5]);
+});
