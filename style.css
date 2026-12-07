@@ -400,7 +400,6 @@ h1[tabindex]:focus-visible, h2[tabindex]:focus-visible { outline: 3px solid var(
 
 #feedback-form, #resource-fields { display: grid; gap: var(--space-4); }
 #feedback-form { margin-top: var(--space-4); }
-.field-pair { display: grid; gap: var(--space-4); }
 #feedback-form label { display: block; font-size: var(--text-sm); font-weight: 600; }
 #feedback-form :is(input:not([type="radio"], [type="checkbox"]), select, textarea) { display: block; width: 100%; min-height: var(--control); margin-top: var(--space-1); padding: var(--space-2) var(--space-3); background: var(--color-bg); border: 1px solid var(--color-border-strong); border-radius: var(--radius); }
 #feedback-form [aria-invalid="true"] { border: 2px solid var(--color-error) !important; }
@@ -434,7 +433,6 @@ h1[tabindex]:focus-visible, h2[tabindex]:focus-visible { outline: 3px solid var(
 /* ---------- Tablets ---------- */
 @media (min-width: 40rem) {
   .container { padding-inline: var(--space-6); }
-  .field-pair { grid-template-columns: 1fr 1fr; }
   .footer-columns { grid-template-columns: repeat(2, 1fr); }
   .list-view .resource-card > p { grid-column: 1; }
 }
