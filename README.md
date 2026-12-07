@@ -8,15 +8,17 @@ Webaide is a curated list of free web accessibility resources: standards, guides
 
 - Browse resources by category, in a grid or a list.
 - Search, with suggestions while typing, and filter by one or more categories. Only categories with matching resources are shown.
+- Jump straight to a category.
 - Save favorites in their own browser. No account is needed.
-- Share a resource, copy its link, or report a problem with it.
-- Share a link to a filtered view.
+- Share a resource on X, LinkedIn or Facebook, through the device's own share menu, or by copying its text and link.
+- Share a link to a category or a filtered view.
+- Report a problem with a resource or with the website.
 - Switch between light and dark themes.
 - Suggest a resource or send feedback.
 
 ## Suggesting a resource
 
-Use **Suggest / Feedback** on the website. Webaide features resources that are:
+Use **Suggest a resource** on the website. Webaide features resources that are:
 
 - about accessibility
 - free to use and in English
@@ -60,9 +62,9 @@ Webaide is plain HTML, CSS and JavaScript on Netlify. There is no database: the 
 | `resources.json`, `categories.json` | Content |
 | `admin/` | Admin panel. `identity.js` is generated. |
 | `functions/` | Netlify functions: public form, admin data and admin submissions |
-| `lib/` | Rules and logic shared by the functions and the admin panel |
+| `lib/` | Rules and logic shared by the functions, the admin panel and the public site |
+| `fonts/`, `images/` | Fonts with their licenses, site icons and the social sharing image |
 | `tests/` | Automated tests |
-| `tailwind.input.css`, `tailwind.config.js` | Source for the generated `tailwind.css` |
 | `netlify.toml` | Functions folder, redirect and security headers |
 
 ### Data format
@@ -114,12 +116,15 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000/>. The form and the admin panel need Netlify, so try those on a pull request's Deploy Preview. Previews read the real data, but never save changes or send submissions.
 
-Some files are generated and committed, because the site has no build step on Netlify. Rebuild them after changing their source:
+The site has no build step. The one generated file is `admin/identity.js`; run `npm run build:identity` after updating `@netlify/identity`.
 
-| Command | Run it after |
-| --- | --- |
-| `npm run build:css` | using new Tailwind classes in `index.html` or `script.js` |
-| `npm run build:identity` | updating `@netlify/identity` |
+### Styles
+
+`style.css` starts with the colors, text sizes, spacing and corners used everywhere. Change a value there to change it across the site.
+
+### Sharing
+
+`lib/share.mjs` builds the post text and links. X accepts text up to 280 characters. LinkedIn fills in a post only on its desktop site, through an address it does not document, so the text is also copied. Facebook accepts only a link, so the text is copied for the person to paste.
 
 ## Netlify setup
 
@@ -136,7 +141,7 @@ A fork also needs its own repository name in the files in `functions/`, and its 
 - Admin requests need a logged-in user with the `admin` role, and changes must come from the site itself.
 - The GitHub token is used only inside the functions and never reaches the browser.
 - Titles, descriptions and links are escaped, so a submission cannot run code on the site.
-- The admin page only runs scripts from this site, and the public page loads no scripts from other servers.
+- The admin page only runs scripts from this site, and the public page loads nothing from other servers.
 - The panel only closes pull requests, and deletes branches, that the public form created.
 
 ## What changed in December 2026
@@ -145,7 +150,9 @@ A fork also needs its own repository name in the files in `functions/`, and its 
 - **Data:** gave every resource a permanent ID and moved categories into their own file.
 - **Filters:** headings of categories with no matching resources are now hidden, and shared links work for category names that contain commas.
 - **Submission form:** added the rules, a required description, duplicate link checks, a basic spam check and clearer error messages.
-- **Security:** submitted text is displayed safely, and Tailwind is served from the site instead of another server.
+- **Design:** new header, footer and home page layout, one stylesheet, and the same layout rules from small phones to large screens.
+- **Sharing:** posts are filled in where the platform allows it, and copied where it does not.
+- **Security:** submitted text is displayed safely, and fonts and styles are served from the site instead of other servers.
 - **Accessibility:** text colors now follow the chosen theme, even when the device is set to the other one.
 - **Maintenance:** added automated tests and this README.
 

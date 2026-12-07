@@ -4,7 +4,7 @@ import { ICONS, addressKey, checkData, isWebURL } from "../lib/resource-rules.mj
 import { deleteCategory, listChanges, mergeCategory, moveCategory, moveResources, newCategoryId, undoChange, upsert } from "../lib/draft.mjs";
 
 const VIEWS = ["resources", "categories", "submissions", "review"];
-const FIELD_NAMES = { "Resource Text": "Title", URL: "Web address", categoryId: "Category", Description: "Description", name: "Name", icon: "Icon", color: "Card glow color" };
+const FIELD_NAMES = { "Resource Text": "Title", URL: "Web address", categoryId: "Category", Description: "Description", name: "Name", icon: "Icon", color: "Category color" };
 
 let original = null; // what is published
 let draft = null; // what is being edited
