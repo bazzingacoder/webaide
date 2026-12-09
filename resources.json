@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-34cda89f-ac6c-4706-81e7-651128a5ef2d",
+        "categoryId": "auditing-testing",
+        "Resource Text": "HumanProof Lite by Interoperia",
+        "URL": "https://interoperia.com/humanproof/lite/?utm_source=webaide&utm_medium=referral&utm_campaign=directory&utm_content=humanproof_lite_en#check-website",
+        "Description": "Free English tool from Interoperia (Velmont SIA) for checking one public page in a phone-sized browser. It flags issues with contrast, overlapping controls and missing accessible names, then shows findings and suggested fixes. No account is needed."
     }
 ]
