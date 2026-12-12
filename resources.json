@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-2939a4ac-7f49-4e66-8615-031d1af4c588",
+        "categoryId": "auditing-testing",
+        "Resource Text": "Contrast checker in UVs Image Color Picker & Palette Generator",
+        "URL": "https://uvstoolhub.com/tools/image-color-picker/",
+        "Description": "Check the WCAG 2.2 contrast ratio for a text and background pair, including translucent colours over a chosen solid canvas. Compare the results for normal and large text and download a report."
     }
 ]
