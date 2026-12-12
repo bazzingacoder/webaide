@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-1873bdb1-28f8-4ad0-a2f3-d43d9e3f90d4",
+        "categoryId": "useful-tools",
+        "Resource Text": "Zutilium SRT to WebVTT converter",
+        "URL": "https://zutilium.com/tools/srt-to-vtt/",
+        "Description": "Prepare an existing subtitle file for the HTML video track element. Convert plain SRT captions to WebVTT, keep multiline cues and check timestamps in the browser. Review the captions against the video before publishing."
     }
 ]
