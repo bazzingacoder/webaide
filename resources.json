@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-8559d07c-0daf-433d-b581-4dadae6400c1",
+        "categoryId": "checklists",
+        "Resource Text": "WCAG 2.2 Level AA Checklist",
+        "URL": "https://hpx07.me/blog/wcag-aa-checklist",
+        "Description": "A practical WCAG 2.2 Level AA checklist for web developers. It covers checks such as keyboard navigation, focus, contrast, and accessible forms."
     }
 ]
