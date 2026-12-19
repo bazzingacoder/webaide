@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-9e6058d2-a4bc-470a-a279-1afca9976f09",
+        "categoryId": "auditing-testing",
+        "Resource Text": "2tul Color Contrast Checker",
+        "URL": "https://color.2tul.win/en/contrast",
+        "Description": "Compare #777777 and #767676 on white to see why a one-step change can take normal text from 4.47:1 (fails AA) to 4.54:1 (passes AA). The checker uses the full ratio for WCAG 2.2 text contrast tests and suggests a text color for a chosen target."
     }
 ]
