@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-d6ba238f-71c3-4be4-94c3-4d279d7488e8",
+        "categoryId": "guides",
+        "Resource Text": "Both say Saved. Which one gets announced?",
+        "URL": "https://github.com/jk-207/devworkroom-downloads/blob/main/examples/second-save.md",
+        "Description": "Use two fictional class registers to check what happens when a tutor corrects attendance from eight to nine. Copy the table to record what appears, what a screen reader announces and where keyboard focus stays."
     }
 ]
