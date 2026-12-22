@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-e1d3ab6b-728e-41cd-b45d-5376b7017635",
+        "categoryId": "guides",
+        "Resource Text": "How to make city online form errors easier to fix",
+        "URL": "https://actapack.com/blog/city-online-form-errors/",
+        "Description": "Compare before-and-after error messages on a fictional city reservation form. A test table shows how to check keyboard focus, links to invalid fields, preserved entries and feedback after corrections."
     }
 ]
