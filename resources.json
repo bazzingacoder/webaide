@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-0679b14c-8fdd-43b0-a16d-164b0b5ddc4c",
+        "categoryId": "auditing-testing",
+        "Resource Text": "Build in the Clear Website Accessibility Check",
+        "URL": "https://www.buildintheclear.com/website-accessibility.html",
+        "Description": "Free mobile accessibility check for one public webpage with prioritized fixes and a manual customer walkthrough. Designers can compare automated findings with their own review before sharing a site. Three checks per network daily, no account. Educational, not certification."
     }
 ]
