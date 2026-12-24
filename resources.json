@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-a6f8efdd-5b39-4973-9ca7-67699de53c04",
+        "categoryId": "auditing-testing",
+        "Resource Text": "Prism: testing translated buttons at 200% text size",
+        "URL": "https://thamaraiselvans2005.github.io/prism/",
+        "Description": "Compare single-line and wrapping checkout buttons at different widths and text sizes in five languages. Check whether the entire action stays readable at 200% text size using a free, interactive example."
     }
 ]
