@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-0f4e6c60-a28c-4bf1-9784-35b5c36b400d",
+        "categoryId": "guides",
+        "Resource Text": "When two contrast ratios both display as 4.50",
+        "URL": "https://kitbop.com/guides/wcag-contrast-rounding#dataset",
+        "Description": "Two color pairs round to 4.50, but only one meets the 4.5:1 threshold. This free KitBop guide explains the unrounded comparison and provides a downloadable table of 512 grayscale text and background combinations."
     }
 ]
