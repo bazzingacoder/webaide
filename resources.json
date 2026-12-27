@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-3026c093-f805-40c1-a54c-9e50d47fddb7",
+        "categoryId": "auditing-testing",
+        "Resource Text": "Text Contrast Checker with Live Preview",
+        "URL": "https://www.scienceofhow.com/color-contrast-checker/",
+        "Description": "This free tool checks a foreground and background colour against WCAG 2.2 text contrast requirements. Try the two grey samples on white to see why a rounded figure can hide a failure."
     }
 ]
