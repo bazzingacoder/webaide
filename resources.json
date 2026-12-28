@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-c458d2f6-e5d3-48cf-86ca-4165a9ab3c1c",
+        "categoryId": "checklists",
+        "Resource Text": "Can residents use this meeting packet?",
+        "URL": "https://newtonandcarter.com/resources/meeting-packet-accessibility-checklist",
+        "Description": "A five-step checklist for city clerks and residents to test a public meeting packet using a keyboard and screen reader. It includes a fictional fee table example and a free CSV log for recording and retesting problems."
     }
 ]
