@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-829457c1-ace3-4e56-bd91-29378366c112",
+        "categoryId": "auditing-testing",
+        "Resource Text": "Testing speaker names in podcast captions with WebVTT",
+        "URL": "https://github.com/Podcastindex-org/podcast-namespace/discussions/811",
+        "Description": "The Dictawave team made a 28-second podcast with WebVTT voice annotations. These free files and test steps let you check whether a player finds the transcript and identifies the speaker change at 00:08."
     }
 ]
