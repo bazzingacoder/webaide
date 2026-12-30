@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-380d4f00-2cf4-4273-ae55-824f927a884a",
+        "categoryId": "guides",
+        "Resource Text": "Designing Accessible Forms and Surveys (WCAG 2.2 AA)",
+        "URL": "https://www.rapidoform.com/blog/accessible-wcag-forms-and-surveys-design-manual",
+        "Description": "A worked example shows how an inaccessible survey can make a satisfaction score look better by leaving people out. The guide walks through keyboard navigation, screen reader checks, mobile controls and recovery from input errors."
     }
 ]
