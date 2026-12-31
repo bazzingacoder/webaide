@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-06a4c83d-f95e-48bd-b9ce-53fa06a19510",
+        "categoryId": "auditing-testing",
+        "Resource Text": "Color Contrast Checker by iLuckyV",
+        "URL": "https://iluckyv.com/tool/color-contrast-checker/",
+        "Description": "Try #777777 for a small label on white, then change it to #767676 to see the contrast move from 4.48:1 to 4.54:1. Our free iLuckyV checker uses the unrounded ratio for each text and background pair and shows ads on the page."
     }
 ]
