@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-eedc6afc-f9c9-442d-a384-c48b32329b8a",
+        "categoryId": "useful-tools",
+        "Resource Text": "HTML Table Generator by iLuckyV",
+        "URL": "https://iluckyv.com/tool/html-table-generator/",
+        "Description": "Turn spreadsheet rows into an HTML table with a caption and column headers marked with scope=\"col\" so assistive technology can associate each value with its heading. We built this free, ad-supported tool at iLuckyV."
     }
 ]
