@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-ff964c9e-2d07-4902-b2d0-da65fa0808f7",
+        "categoryId": "guides",
+        "Resource Text": "PDF accessibility mini-lab: same appearance, different structure",
+        "URL": "https://tools.kweb.ro/learn/pdf-compression-lab/#accessibility-lab",
+        "Description": "Compare three fictional PDFs: tagged, untagged and rasterized. Download them, inspect text, headings and links, and try keyboard/reader checks; identical appearance does not establish accessibility. Free teaching resource, prepared with AI assistance by Kweb Tools."
     }
 ]
