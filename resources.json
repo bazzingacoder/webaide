@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-ca77b509-c739-4cf6-9cc7-0f2f241eebc1",
+        "categoryId": "guides",
+        "Resource Text": "TikTok post captions, SRT and WebVTT explained",
+        "URL": "https://savettok.space/guides/save-tiktok-captions-srt-vtt/",
+        "Description": "Suggested on behalf of SaveTTok’s owner for creators captioning their own videos. This guide explains why a post description cannot replace timed captions and how to check for timing drift near the beginning and end of a clip."
     }
 ]
