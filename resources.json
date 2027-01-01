@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-78974ae8-e056-4213-8b33-cf917c1aa1f6",
+        "categoryId": "guides",
+        "Resource Text": "Same-looking PDFs, different accessibility: a practice lab",
+        "URL": "https://tools.kweb.ro/learn/pdf-compression-lab/#accessibility-lab",
+        "Description": "AI-assisted, publisher-submitted exercise comparing tagged, untagged and image-only PDFs of the same fictional notice. Download the specimens, compare text/link/tag differences and read an HTML text equivalent. Visual sameness is not accessibility equivalence; not a conformance test."
     }
 ]
