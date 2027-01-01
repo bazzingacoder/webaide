@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-7239b757-51a1-4558-9ef6-6e9a935ba1f6",
+        "categoryId": "useful-tools",
+        "Resource Text": "Color Scale Generator by iLuckyV",
+        "URL": "https://iluckyv.com/tool/color-scale-generator/",
+        "Description": "Create five swatches between two HEX colours for a chart. Check adjacent shades at the final size and add direct labels or patterns so readers can follow the data without relying on colour. Our free tool generates the palette only. The page has ads."
     }
 ]
