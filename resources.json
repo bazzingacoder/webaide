@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-d79ab0e9-e78e-4b0f-9a97-4989ddb201f8",
+        "categoryId": "useful-tools",
+        "Resource Text": "Before and After Slider by iLuckyV",
+        "URL": "https://iluckyv.com/tool/image-comparison-slider/",
+        "Description": "Review a text resize test. Load screenshots taken at the same viewport before and after increasing text size. Slide across the controls to spot clipped labels, then check the live page. A free visual aid from our team at iLuckyV, with ads."
     }
 ]
