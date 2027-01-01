@@ -252,6 +252,9 @@ function renderSubmissions() {
             el("p", {}, resource.Description || "No description."),
             el("p", {}, `Category: ${currentCategory(resource.categoryId)?.name ?? "not chosen"}. Suggested on ${new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.`),
             twin ? el("p", { class: "note" }, `Already listed as “${twin["Resource Text"]}”.`) : null,
+            (submission.flags ?? []).length > 0 && !published && !approved
+                ? el("div", { class: "note" }, el("p", {}, "Check for promotion:"), el("ul", {}, ...submission.flags.map(flag => el("li", {}, flag))))
+                : null,
             approved ? el("p", { class: "note" }, "In your draft. Not live until you publish.") : null,
             published ? el("p", { class: "note" }, "Already published. You can remove it from this list.") : null,
             el("div", { class: "card-actions" },
