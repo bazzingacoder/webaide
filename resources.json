@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-ca5e4f79-7082-4dcf-bd4c-ebdff1bceb21",
+        "categoryId": "auditing-testing",
+        "Resource Text": "PaletteNest Chart Legend Accessibility Checker",
+        "URL": "https://colorharmonyguide.com/tools/color-blind-chart-legend.html",
+        "Description": "Shows how chart colors look with color vision deficiencies, helps add shapes and labels to legend entries, and exports an SVG legend that does not rely on color alone."
     }
 ]
