@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-946acb32-694b-4303-a8bb-e896e2a8f705",
+        "categoryId": "useful-tools",
+        "Resource Text": "Text Diff Checker by iLuckyV",
+        "URL": "https://iluckyv.com/tool/text-diff-checker/",
+        "Description": "Compare two drafts of a plain-language guide. Review changed words to catch a missing step, then check the meaning with a reader. Our free tool runs in a browser and displays ads."
     }
 ]
