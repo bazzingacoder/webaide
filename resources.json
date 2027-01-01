@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-a145f0d5-2298-461d-9453-7a83674aed39",
+        "categoryId": "useful-tools",
+        "Resource Text": "Keyboard Rollover Test by iLuckyV",
+        "URL": "https://iluckyv.com/tool/keyboard-rollover-test/",
+        "Description": "Before assigning a multi-key shortcut, check which keys reach the browser when pressed together on the test device. Offer a single-action alternative too. Our free, ad-supported tool shows key codes and counts. It does not assess accessibility compliance."
     }
 ]
