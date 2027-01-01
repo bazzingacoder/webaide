@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-a1029fe7-b9bf-43b2-8af6-f08e941f7c8e",
+        "categoryId": "useful-tools",
+        "Resource Text": "Unicode Inspector by iLuckyV",
+        "URL": "https://iluckyv.com/tool/unicode-inspector/",
+        "Description": "If two button labels look alike but sound different in a screen reader, compare their spaces, line breaks and joiners. Test the labels again with the screen reader after editing. Our free tool inspects characters only and shows ads."
     }
 ]
