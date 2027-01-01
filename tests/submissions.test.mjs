@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { verifyRequestOrigin } from "@netlify/identity";
 import { handleAdminRequest, handleSubmissionsRequest } from "../lib/admin-api.mjs";
-import { addressKey } from "../lib/resource-rules.mjs";
+import { addressKey, promotionFlags, siteKey } from "../lib/resource-rules.mjs";
 import { handleSubmission } from "../lib/submissions.mjs";
 
 const read = file => JSON.parse(fs.readFileSync(new URL(`../${file}`, import.meta.url), "utf8"));
@@ -100,6 +100,48 @@ test("the form refuses an address that is already waiting", async () => {
   assert.match(result.body.message, /waiting/);
 });
 
+test("each website can be suggested once at a time, then after a pause", async () => {
+  const day = 24 * 60 * 60 * 1000;
+  const ago = days => new Date(Date.now() - days * day).toISOString();
+  const other = (number, state, created) => pull(number, { state, created_at: created, body: "URL: https://www.new.example/other-page?utm_source=webaide" });
+  for (const [name, pulls, refused] of [
+    ["a waiting page from the site", [other(5, "open", ago(90))], true],
+    ["a page from the site closed last week", [other(5, "closed", ago(7))], true],
+    ["a page from the site closed long ago", [other(5, "closed", ago(31))], false],
+    ["a page someone else added to GitHub", [pull(6, { head: { ref: "x", sha: "x", repo: { full_name: "stranger/r" } }, body: "URL: https://new.example/x" })], false],
+  ]) {
+    const result = await submit({}, fakeGitHub(pulls));
+    assert.equal(result.status, refused ? 400 : 200, name);
+    if (refused) assert.match(result.body.message, /once every 30 days/, name);
+  }
+});
+
+test("shared sites count each person's space as its own website", () => {
+  assert.equal(siteKey("https://www.Example.com/a/b"), "example.com");
+  assert.equal(siteKey("https://tools.example.com/a"), "tools.example.com");
+  assert.equal(siteKey("https://github.com/Alice/repo"), "github.com/alice");
+  assert.notEqual(siteKey("https://github.com/alice/x"), siteKey("https://github.com/bob/x"));
+  assert.equal(siteKey("https://alice.github.io/x"), "alice.github.io");
+  assert.equal(siteKey("not a link"), "");
+});
+
+test("promotion signs are flagged for the admin, not rejected", () => {
+  const flags = (URL, Description, title = "Tool") => promotionFlags({ "Resource Text": title, URL, Description });
+  assert.deepEqual(flags("https://a.example/", "Checks colour contrast against WCAG."), []);
+  assert.equal(flags("https://a.example/?utm_source=webaide", "Checks contrast.").length, 1);
+  assert.match(flags("https://a.example/", "Our free checker shows ads on the page.").join(" "), /owner.*ads/);
+  assert.match(flags("https://a.example/", "Suggested on behalf of the site's owner.")[0], /owner/);
+  assert.match(flags("https://a.example/", "This AI-written guide explains captions.")[0], /AI/);
+  assert.deepEqual(flags("https://a.example/", "Shows what screen readers announce."), [], "ordinary words such as 'shows' are not flagged");
+});
+
+test("the inbox says when several suggestions come from one website", async () => {
+  const mine = (number, path) => pull(number, { body: `URL: https://lucky.example/${path}`, head: { ref: `submission-${number}`, sha: `s${number}`, repo: { full_name: "o/r" } } });
+  const entries = { s5: { ...suggested, URL: "https://lucky.example/a" }, s6: { ...suggested, id: "r-b", URL: "https://lucky.example/b" } };
+  const { body } = await inbox({ octokit: fakeGitHub([mine(5, "a"), mine(6, "b")], entries) });
+  assert.deepEqual(body.submissions.map(item => item.flags), [["1 other suggestion is from the same website."], ["1 other suggestion is from the same website."]]);
+});
+
 test("spam bots are told it worked, but nothing is created", async () => {
   const { status, writes } = await submit({ "bot-field": "x" });
   assert.equal(status, 200);
@@ -127,7 +169,7 @@ const strangers = [
 test("the inbox lists only pull requests made by the form", async () => {
   const { status, body } = await inbox({ octokit: fakeGitHub([pull(5), ...strangers], { s5: suggested }) });
   assert.equal(status, 200);
-  assert.deepEqual(body.submissions, [{ number: 5, date: "2026-12-01T00:00:00Z", resource: suggested }]);
+  assert.deepEqual(body.submissions, [{ number: 5, date: "2026-12-01T00:00:00Z", resource: suggested, flags: [] }]);
 });
 
 test("an entry without a usable ID gets a steady one", async () => {
