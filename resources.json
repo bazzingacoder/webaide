@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-981b6102-b73d-4e0f-9268-fbc83fb6764e",
+        "categoryId": "useful-tools",
+        "Resource Text": "Markdown to HTML by iLuckyV",
+        "URL": "https://iluckyv.com/tool/markdown-to-html/",
+        "Description": "Turn a structured help article into HTML with heading IDs. Inspect the heading order and test navigation with a screen reader before publishing. Our free tool displays ads. It does not assess accessibility."
     }
 ]
