@@ -1090,5 +1090,12 @@
         "Resource Text": "UI Skills guide to accessible forms and keyboard focus",
         "URL": "https://uiskills.design/skills/better-accessibility",
         "Description": "Guides developers in testing forms and modals for keyboard focus, labels, and screen reader announcements."
+    },
+    {
+        "id": "r-72c64978-16de-4299-be78-66b40cc27cab",
+        "categoryId": "useful-tools",
+        "Resource Text": "Markdown to Plain Text by iLuckyV",
+        "URL": "https://iluckyv.com/tool/markdown-to-text/",
+        "Description": "Make a plain text copy of a Markdown guide and check whether the image descriptions explain each step without the pictures. Keep URLs for readers who need the links. Review the result by hand. Our free browser tool displays ads."
     }
 ]
